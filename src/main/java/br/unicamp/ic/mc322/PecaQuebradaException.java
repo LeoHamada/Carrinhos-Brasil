@@ -1,7 +1,7 @@
 package br.unicamp.ic.mc322;
 
 /**
- * @author Júlio Marcos Tomaz Gomes Prudencio
+ * @author Júlio
  */
 public class PecaQuebradaException extends Exception {
 

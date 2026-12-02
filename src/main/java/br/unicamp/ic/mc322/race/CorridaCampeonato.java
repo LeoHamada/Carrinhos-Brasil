@@ -1,7 +1,9 @@
-package br.unicamp.ic.mc322;
+package br.unicamp.ic.mc322.race;
 
 import java.util.ArrayList;
 import java.util.List;
+
+import br.unicamp.ic.mc322.exception.PecaQuebradaException;
 
 /**
  * Corrida contra bots. Recusa a largada se o jogador tem peça quebrada, desgasta as peças dele 

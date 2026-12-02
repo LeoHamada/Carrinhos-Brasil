@@ -1,8 +1,10 @@
-package br.unicamp.ic.mc322;
+package br.unicamp.ic.mc322.race;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import org.junit.jupiter.api.Test;
+
+import br.unicamp.ic.mc322.race.TipoTerreno;
 
 /**
  * Testes do enum TipoTerreno.

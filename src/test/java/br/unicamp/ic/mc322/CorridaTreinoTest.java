@@ -1,4 +1,4 @@
-package br.unicamp.ic.mc322;
+package br.unicamp.ic.mc322.race;
 
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -9,6 +9,11 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+
+import br.unicamp.ic.mc322.exception.PecaQuebradaException;
+import br.unicamp.ic.mc322.race.CorridaTreino;
+import br.unicamp.ic.mc322.race.Pista;
+import br.unicamp.ic.mc322.race.TipoTerreno;
 
 /**
  * Testes da CorridaTreino (e do comportamento base herdado da Corrida).

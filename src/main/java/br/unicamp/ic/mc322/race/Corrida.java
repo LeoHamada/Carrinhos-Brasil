@@ -1,9 +1,11 @@
-package br.unicamp.ic.mc322;
+package br.unicamp.ic.mc322.race;
 
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+
+import br.unicamp.ic.mc322.exception.PecaQuebradaException;
 
 /**
  * guarda a pista, os pilotos e o estado de cada um (posição, ângulo e velocidade), e simula o movimento a cada passo de

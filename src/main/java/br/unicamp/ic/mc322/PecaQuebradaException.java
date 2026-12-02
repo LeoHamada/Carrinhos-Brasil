@@ -1,4 +1,4 @@
-package br.unicamp.ic.mc322.corrida;
+package br.unicamp.ic.mc322;
 
 /**
  * @author Júlio Marcos Tomaz Gomes Prudencio

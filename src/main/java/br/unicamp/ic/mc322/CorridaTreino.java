@@ -1,4 +1,4 @@
-package br.unicamp.ic.mc322.corrida;
+package br.unicamp.ic.mc322;
 
 /**
  * Corrida contra o tempo. Não desgasta as peças, dá XP e uma ajuda de custo em moedas 

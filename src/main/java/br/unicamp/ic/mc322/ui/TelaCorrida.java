@@ -183,6 +183,7 @@ public class TelaCorrida {
                 return "/imagens/pistas/pista_terra.jpg";
             case URBANO:
             case ASFALTO:
+                return "/imagens/pistas/pista_interlagos.jpg";
             default:
                 return "/imagens/pistas/pista_urbano.jpg";
         }

@@ -5,8 +5,6 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import org.junit.jupiter.api.Test;
 
-import br.unicamp.ic.mc322.exception.PecaQuebradaException;
-
 /**
  * Testes da exceção PecaQuebradaException.
  *

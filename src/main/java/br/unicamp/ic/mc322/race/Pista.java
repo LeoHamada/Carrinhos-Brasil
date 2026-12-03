@@ -6,10 +6,11 @@ import java.util.List;
 /**
  * Representa um circuito de corrida: o terreno, o tamanho da volta, o número
  * de voltas e os modificadores que o terreno aplica ao desempenho do veículo.
- * Também gera os waypoints (pontos de referência) que definem o traçado.
+ * Também define os waypoints (pontos de referência) que formam o traçado:
+ * um círculo padrão ou um traçado personalizado (ver {@link Tracados}).
  *
  * @author Júlio
- * @version 1.0
+ * @version 1.1
  */
 public class Pista {
 
@@ -26,8 +27,7 @@ public class Pista {
     private List<double[]> waypoints;
 
     /**
-     * Cria uma pista e define, a partir do terreno, o desgaste e os
-     * modificadores de velocidade e aderência. Gera também os waypoints.
+     * Cria uma pista com traçado circular padrão.
      *
      * @param nome    nome da pista
      * @param terreno tipo de terreno da pista
@@ -35,6 +35,21 @@ public class Pista {
      * @param voltas  número de voltas da corrida
      */
     public Pista(String nome, TipoTerreno terreno, double comp, int voltas) {
+        this(nome, terreno, comp, voltas, null);
+    }
+
+    /**
+     * Cria uma pista com um traçado personalizado. Os pontos são centralizados
+     * e reescalados para que o perímetro do traçado seja igual ao comprimento da volta.
+     * Se o traçado for nulo ou tiver menos de 3 pontos, usa o círculo padrão.
+     *
+     * @param nome    nome da pista
+     * @param terreno tipo de terreno da pista
+     * @param comp    comprimento de uma volta
+     * @param voltas  número de voltas da corrida
+     * @param tracado pontos {x, y} do traçado, em ordem, o primeiro sendo a largada
+     */
+    public Pista(String nome, TipoTerreno terreno, double comp, int voltas, double[][] tracado) {
         this.nome = nome;
         this.tipoTerreno = terreno;
         this.comprimentoVolta = comp;
@@ -42,7 +57,11 @@ public class Pista {
         this.waypoints = new ArrayList<>();
 
         definirParametrosDoTerreno();
-        gerarWaypoints();
+        if (tracado != null && tracado.length >= 3) {
+            usarTracado(tracado);
+        } else {
+            gerarWaypoints();
+        }
     }
 
     /**
@@ -94,6 +113,40 @@ public class Pista {
         }
     }
 
+    /**
+     * Usa um traçado personalizado: centraliza os pontos na origem e os
+     * reescala para que o perímetro (fechando do último ao primeiro ponto)
+     * seja igual ao comprimento da volta.
+     *
+     * @param tracado pontos {x, y} do traçado, em ordem
+     */
+    private void usarTracado(double[][] tracado) {
+        double somaX = 0;
+        double somaY = 0;
+        for (double[] p : tracado) {
+            somaX += p[0];
+            somaY += p[1];
+        }
+        double centroX = somaX / tracado.length;
+        double centroY = somaY / tracado.length;
+
+        double perimetro = 0;
+        for (int i = 0; i < tracado.length; i++) {
+            double[] a = tracado[i];
+            double[] b = tracado[(i + 1) % tracado.length];
+            perimetro += Math.hypot(b[0] - a[0], b[1] - a[1]);
+        }
+        if (perimetro <= 0) {
+            gerarWaypoints();
+            return;
+        }
+
+        double escala = comprimentoVolta / perimetro;
+        for (double[] p : tracado) {
+            waypoints.add(new double[] {(p[0] - centroX) * escala, (p[1] - centroY) * escala});
+        }
+    }
+
     /** @return o nome da pista */
     public String getNome() {
         return nome;
@@ -123,17 +176,17 @@ public class Pista {
         return fatorDesgaste;
     }
 
-    /** @return o multiplicador aplicado a velocidade máxima do veículo */
+    /** @return o multiplicador aplicado à velocidade máxima do veículo */
     public double getModificadorVelocidade() {
         return modificadorVelocidade;
     }
 
-    /** @return o multiplicador aplicado a aderência do veículo */
+    /** @return o multiplicador aplicado à aderência do veículo */
     public double getModificadorAderencia() {
         return modificadorAderencia;
     }
 
-    /** @return a lista de waypoints do traçado */
+    /** @return a lista de waypoints do traçado, cada um no formato {x, y} */
     public List<double[]> getWaypoints() {
         return waypoints;
     }

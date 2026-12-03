@@ -56,7 +56,7 @@ public class TelaCorrida {
                 .append("] | Direita [").append(ControladorTelas.escapar(c.getTeclaDireita()))
                 .append("]</small>");
         if (corrida.getPista().temMascaraAtiva()) {
-            corpo.append(" &nbsp;|&nbsp; <label style='cursor:pointer'><input id='chk-mascara' type='checkbox' checked> Destacar pista binarizada</label>");
+            corpo.append(" &nbsp;|&nbsp; <label style='cursor:pointer'><input id='chk-mascara' type='checkbox'> Destacar pista e traçado</label>");
         }
         corpo.append("</div>");
 
@@ -137,9 +137,10 @@ public class TelaCorrida {
                 .append("if(pistaImg.complete&&pistaImg.naturalWidth>0){g.drawImage(pistaImg,0,0,c.width,c.height);}")
                 .append("else{g.fillStyle='#12151b';g.fillRect(0,0,c.width,c.height);}")
                 .append("var chk=document.getElementById('chk-mascara');")
-                .append("if(temMascara&&(!chk||chk.checked)&&maskImg.complete&&maskImg.naturalWidth>0){")
+                .append("var mostrarGuia=chk&&chk.checked;")
+                .append("if(temMascara&&mostrarGuia&&maskImg.complete&&maskImg.naturalWidth>0){")
                 .append("g.drawImage(maskImg,0,0,c.width,c.height);}")
-                .append("if(W.length){")
+                .append("if(mostrarGuia&&W.length){")
                 .append("g.save();g.strokeStyle='rgba(232,163,23,0.35)';g.lineWidth=4;g.setLineDash([10,8]);g.beginPath();")
                 .append("W.forEach(function(a,i){var X=sx(a[0]),Y=sy(a[1]);if(i===0)g.moveTo(X,Y);else g.lineTo(X,Y);});")
                 .append("g.closePath();g.stroke();g.restore();")

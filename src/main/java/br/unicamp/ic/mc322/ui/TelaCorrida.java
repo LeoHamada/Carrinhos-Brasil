@@ -2,13 +2,15 @@ package br.unicamp.ic.mc322.ui;
 
 import br.unicamp.ic.mc322.model.*;
 import br.unicamp.ic.mc322.race.Corrida;
+import br.unicamp.ic.mc322.race.MascaraPista;
 import br.unicamp.ic.mc322.race.TipoTerreno;
 import java.util.*;
 
 /**
  * Tela HTML da corrida: renderiza o mapa visto de cima (top-down) em canvas
- * com os sprites dos veículos e pistas, captura os comandos de teclado no navegador
- * e exibe o resultado final ao término.
+ * com os sprites dos veículos e pistas, destaque opcional da máscara binária
+ * da área trafegável, captura os comandos de teclado no navegador e exibe o
+ * resultado final ao término.
  *
  * @author Felipe Araújo
  */
@@ -52,7 +54,11 @@ public class TelaCorrida {
                 .append("] | Frear [").append(ControladorTelas.escapar(c.getTeclaFrear()))
                 .append("] | Esquerda [").append(ControladorTelas.escapar(c.getTeclaEsquerda()))
                 .append("] | Direita [").append(ControladorTelas.escapar(c.getTeclaDireita()))
-                .append("]</small></div>");
+                .append("]</small>");
+        if (corrida.getPista().temMascaraAtiva()) {
+            corpo.append(" &nbsp;|&nbsp; <label style='cursor:pointer'><input id='chk-mascara' type='checkbox' checked> Destacar pista binarizada</label>");
+        }
+        corpo.append("</div>");
 
         renderizarTopDown(corrida);
         processarTeclado();
@@ -62,7 +68,7 @@ public class TelaCorrida {
 
     /**
      * Gera o elemento {@code <canvas>} e o script responsáveis por desenhar o fundo da pista,
-     * o traçado dos waypoints e os sprites rotacionados dos veículos em tempo real.
+     * o destaque da máscara binária, o traçado dos waypoints e os sprites rotacionados dos veículos.
      *
      * @param corrida Corrida cuja pista será desenhada.
      */
@@ -80,12 +86,33 @@ public class TelaCorrida {
         pontos.append(']');
 
         String imgPista = imagemDaPista(corrida.getPista().getTipoTerreno());
+        boolean temMascara = corrida.getPista().temMascaraAtiva();
+        MascaraPista m = corrida.getPista().getMascara();
 
-        corpo.append("<canvas id='mapa' width='900' height='520' style='background:#12151b;max-width:100%;border-radius:8px;display:block'></canvas>")
+        String projecaoJs;
+        if (temMascara) {
+            projecaoJs = String.format(Locale.ROOT,
+                    "var minU=%.6f,maxU=%.6f,minV=%.6f,maxV=%.6f;"
+                    + "var ox=minU*c.width,oy=minV*c.height;"
+                    + "var rx=((maxU-minU)*c.width)/((x1-x0)||1),ry=((maxV-minV)*c.height)/((y1-y0)||1);"
+                    + "function sx(x){return ox+(x-x0)*rx;}"
+                    + "function sy(y){return oy+(y-y0)*ry;}",
+                    m.getMinU(), m.getMaxU(), m.getMinV(), m.getMaxV());
+        } else {
+            projecaoJs = "var margem=48;"
+                    + "var s=Math.min((c.width-2*margem)/((x1-x0)||1),(c.height-2*margem)/((y1-y0)||1));"
+                    + "var ox=(c.width-(x1-x0)*s)/2,oy=(c.height-(y1-y0)*s)/2;"
+                    + "function sx(x){return ox+(x-x0)*s;}"
+                    + "function sy(y){return oy+(y-y0)*s;}";
+        }
+
+        corpo.append("<canvas id='mapa' width='1040' height='600' style='background:#12151b;max-width:100%;border-radius:8px;display:block'></canvas>")
                 .append("<script>(function(){")
                 .append("var W=").append(pontos).append(";")
                 .append("var c=document.getElementById('mapa'),g=c.getContext('2d');")
                 .append("var pistaImg=new Image();pistaImg.src='").append(imgPista).append("';")
+                .append("var temMascara=").append(temMascara).append(";")
+                .append("var maskImg=new Image();if(temMascara){maskImg.src='/mascara?t='+(Date.now());}")
                 .append("var cacheSprites={};")
                 .append("function obterSprite(src){")
                 .append("if(!cacheSprites[src]){var im=new Image();im.src=src;cacheSprites[src]=im;}")
@@ -93,21 +120,20 @@ public class TelaCorrida {
                 .append("var xs=W.map(function(a){return a[0]}),ys=W.map(function(a){return a[1]});")
                 .append("var x0=Math.min.apply(null,xs),x1=Math.max.apply(null,xs);")
                 .append("var y0=Math.min.apply(null,ys),y1=Math.max.apply(null,ys);")
-                .append("var margem=48;")
-                .append("var s=Math.min((c.width-2*margem)/((x1-x0)||1),(c.height-2*margem)/((y1-y0)||1));")
-                .append("var ox=(c.width-(x1-x0)*s)/2,oy=(c.height-(y1-y0)*s)/2;")
-                .append("function sx(x){return ox+(x-x0)*s;}")
-                .append("function sy(y){return oy+(y-y0)*s;}")
+                .append(projecaoJs)
                 .append("window.atualizarCorrida=function(estado){")
                 .append("g.clearRect(0,0,c.width,c.height);")
                 .append("if(pistaImg.complete&&pistaImg.naturalWidth>0){g.drawImage(pistaImg,0,0,c.width,c.height);}")
                 .append("else{g.fillStyle='#12151b';g.fillRect(0,0,c.width,c.height);}")
+                .append("var chk=document.getElementById('chk-mascara');")
+                .append("if(temMascara&&(!chk||chk.checked)&&maskImg.complete&&maskImg.naturalWidth>0){")
+                .append("g.drawImage(maskImg,0,0,c.width,c.height);}")
                 .append("if(W.length){")
-                .append("g.save();g.strokeStyle='rgba(232,163,23,0.45)';g.lineWidth=6;g.setLineDash([12,8]);g.beginPath();")
+                .append("g.save();g.strokeStyle='rgba(232,163,23,0.35)';g.lineWidth=4;g.setLineDash([10,8]);g.beginPath();")
                 .append("W.forEach(function(a,i){var X=sx(a[0]),Y=sy(a[1]);if(i===0)g.moveTo(X,Y);else g.lineTo(X,Y);});")
                 .append("g.closePath();g.stroke();g.restore();")
                 .append("g.save();g.fillStyle='#ffffff';g.strokeStyle='#111';g.lineWidth=2;g.beginPath();")
-                .append("g.arc(sx(W[0][0]),sy(W[0][1]),9,0,Math.PI*2);g.fill();g.stroke();g.restore();")
+                .append("g.arc(sx(W[0][0]),sy(W[0][1]),7,0,Math.PI*2);g.fill();g.stroke();g.restore();")
                 .append("}")
                 .append("if(!estado||!estado.carros)return;")
                 .append("estado.carros.forEach(function(car){")
@@ -115,14 +141,15 @@ public class TelaCorrida {
                 .append("g.save();g.translate(cx,cy);g.rotate(car.ang+Math.PI/2);")
                 .append("g.imageSmoothingEnabled=false;")
                 .append("var img=obterSprite(car.sprite);")
-                .append("if(img.complete&&img.naturalWidth>0){g.drawImage(img,-13,-22,26,44);}")
-                .append("else{g.fillStyle=car.jogador?'#ffd000':'#e63946';g.fillRect(-10,-18,20,36);}")
+                .append("if(img.complete&&img.naturalWidth>0){g.drawImage(img,-6,-10,12,20);}")
+                .append("else{g.fillStyle=car.jogador?'#ffd000':'#e63946';g.fillRect(-5,-9,10,18);}")
                 .append("g.restore();")
-                .append("g.save();g.font='bold 12px sans-serif';g.textAlign='center';")
-                .append("g.fillStyle='rgba(0,0,0,0.7)';g.fillRect(cx-34,cy-36,68,15);")
-                .append("g.fillStyle=car.jogador?'#ffd000':'#ffffff';g.fillText(car.nome,cx,cy-24);g.restore();")
+                .append("g.save();g.font='bold 10px sans-serif';g.textAlign='center';")
+                .append("g.fillStyle='rgba(0,0,0,0.7)';g.fillRect(cx-24,cy-23,48,12);")
+                .append("g.fillStyle=car.jogador?'#ffd000':'#ffffff';g.fillText(car.nome,cx,cy-14);g.restore();")
                 .append("});};")
                 .append("pistaImg.onload=function(){window.atualizarCorrida(null);};")
+                .append("maskImg.onload=function(){window.atualizarCorrida(null);};")
                 .append("window.atualizarCorrida(null);")
                 .append("})();</script>");
     }
@@ -171,22 +198,17 @@ public class TelaCorrida {
                         + "<a class='b' href='/acao?a=menu'>Voltar ao menu</a>");
     }
 
-    private static String imagemDaPista(TipoTerreno terreno) {
+    static String imagemDaPista(TipoTerreno terreno) {
         if (terreno == null) {
-            return "/imagens/pistas/pista_urbano.jpg";
+            return "/imagens/pistas/pista_unicamp.jpg";
         }
         switch (terreno) {
             case FLORESTA:
                 return "/imagens/pistas/pista_amazonia.jpg";
-            case TERRA:
-                return "/imagens/pistas/pista_caatinga.jpg";
-            case SUBIDA:
             case URBANO:
                 return "/imagens/pistas/pista_unicamp.jpg";
-            case ASFALTO:
-                return "/imagens/pistas/pista_interlagos.jpg";
             default:
-                return "/imagens/pistas/pista_interlagos.jpg";
+                return "/imagens/pistas/pista_unicamp.jpg";
         }
     }
 

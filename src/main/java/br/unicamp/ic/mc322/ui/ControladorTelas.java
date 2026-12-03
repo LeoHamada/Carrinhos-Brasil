@@ -182,6 +182,7 @@ public class ControladorTelas {
         if (!exigirJogador()) {
             return;
         }
+        corrida.getPista().carregarMascara(TelaCorrida.imagemDaPista(corrida.getPista().getTipoTerreno()));
         try {
             corrida.iniciarCorrida();
         } catch (PecaQuebradaException e) {
@@ -294,13 +295,24 @@ public class ControladorTelas {
     static String pagina(String titulo, String corpo) {
         return "<!DOCTYPE html><html lang='pt-BR'><head><meta charset='UTF-8'><title>"
                 + escapar(titulo) + " - Carrinhos Brasil</title><style>"
-                + "body{font-family:sans-serif;background:#1b1f27;color:#eee;max-width:960px;margin:0 auto;padding:1rem}"
-                + "a.b,button{display:inline-block;background:#e8a317;color:#111;border:0;border-radius:6px;"
-                + "padding:.5rem 1rem;margin:.2rem;text-decoration:none;cursor:pointer;font-size:1rem}"
-                + "table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid #444;padding:.4rem;text-align:left}"
-                + ".caixa{background:#272c37;padding:1rem;border-radius:8px;margin:1rem 0}"
-                + ".aviso{background:#8a2c2c;padding:.6rem;border-radius:6px;margin-bottom:1rem}"
-                + "input,select{padding:.3rem;font-size:1rem}"
+                + "*{box-sizing:border-box}"
+                + "body{font-family:'Segoe UI',system-ui,sans-serif;background:radial-gradient(circle at top,#242b38,#12151c);color:#f3f5f8;max-width:980px;margin:0 auto;padding:1.25rem;min-height:100vh}"
+                + "h1{text-align:center;text-transform:uppercase;letter-spacing:2px;color:#00e639;text-shadow:3px 3px 0 #000;margin:.4rem 0 1.2rem}"
+                + "h2{margin-top:0;color:#38b6ff;text-shadow:2px 2px 0 #000}"
+                + "a.b,button{display:inline-block;background:linear-gradient(#1be83b,#00b528);color:#fff;font-weight:700;"
+                + "border:3px solid #000;border-radius:999px;padding:.5rem 1.2rem;margin:.25rem;text-decoration:none;"
+                + "cursor:pointer;font-size:1rem;text-shadow:2px 2px 0 #000;box-shadow:0 4px 0 #000;transition:transform .08s,background .12s}"
+                + "a.b:hover,button:hover{background:linear-gradient(#29c7ff,#0082d6);transform:translateY(-1px)}"
+                + "a.b:active,button:active{transform:translateY(2px);box-shadow:0 1px 0 #000}"
+                + "table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid #353d4d;padding:.55rem .5rem;text-align:left}"
+                + "th{color:#9fb2cc;font-size:.9rem;text-transform:uppercase}"
+                + ".caixa{background:rgba(28,33,44,.92);border:2px solid #000;padding:1.1rem 1.25rem;border-radius:14px;margin:1rem 0;box-shadow:0 6px 0 rgba(0,0,0,.55)}"
+                + ".aviso{background:#9e2626;border:2px solid #000;padding:.7rem 1rem;border-radius:10px;margin-bottom:1rem;font-weight:600;box-shadow:0 4px 0 #000}"
+                + "input,select{padding:.45rem .65rem;font-size:1rem;background:#141821;color:#fff;border:2px solid #3c4659;border-radius:8px}"
+                + ".sprite-btn{display:inline-block;border:0;background-color:transparent;padding:0;margin:.3rem;cursor:pointer;"
+                + "text-decoration:none;image-rendering:pixelated;box-shadow:none;transition:transform .08s}"
+                + ".sprite-btn:hover{transform:scale(1.03)}"
+                + ".sprite-btn:active{transform:scale(0.98)}"
                 + "</style></head><body><!--AVISO--><h1>" + escapar(titulo) + "</h1>" + corpo + "</body></html>";
     }
 
@@ -402,11 +414,26 @@ public class ControladorTelas {
         String caminho = troca.getRequestURI().getPath();
         Map<String, String> p = lerParametros(troca.getRequestURI().getRawQuery());
 
-        if (caminho.startsWith("/imagens/")) {
+        if (caminho.startsWith("/imagens/") || caminho.startsWith("/ui/")) {
             servirImagem(troca, caminho);
             return;
         }
 
+        if ("/mascara".equals(caminho)) {
+            byte[] png = (corridaAtual != null) ? corridaAtual.getPista().getOverlayMascaraPng() : new byte[0];
+            if (png.length == 0) {
+                troca.sendResponseHeaders(404, -1);
+                troca.close();
+                return;
+            }
+            troca.getResponseHeaders().set("Content-Type", "image/png");
+            troca.sendResponseHeaders(200, png.length);
+            try (OutputStream saida = troca.getResponseBody()) {
+                saida.write(png);
+            }
+            return;
+        }
+        
         if ("/acao".equals(caminho)) {
             try {
                 executarAcao(p);

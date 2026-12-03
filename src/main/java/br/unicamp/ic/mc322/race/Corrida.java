@@ -19,8 +19,8 @@ import br.unicamp.ic.mc322.model.Veiculo;
 public abstract class Corrida {
 
     private static final double ATRITO = 5.0;
-    private static final double FATOR_GIRO = 0.01;
-    private static final double ESCALA_VELOCIDADE = 150.0;
+    private static final double FATOR_GIRO = 0.006;
+    private static final double ESCALA_VELOCIDADE = 90.0;
 
     // Largada em grade: distância entre filas e entre lados, em "raios de chegada"
     private static final double ESPACO_FILA = 0.7;
@@ -101,6 +101,23 @@ public abstract class Corrida {
             double x = largada[0] - frenteX * fila * espacoFila - frenteY * lado * espacoLado;
             double y = largada[1] - frenteY * fila * espacoFila + frenteX * lado * espacoLado;
 
+            if (!pista.estaNaPista(x, y)) {
+                double xCentro = largada[0] - frenteX * fila * espacoFila;
+                double yCentro = largada[1] - frenteY * fila * espacoFila;
+                double xMeio = (x + xCentro) * 0.5;
+                double yMeio = (y + yCentro) * 0.5;
+                if (pista.estaNaPista(xMeio, yMeio)) {
+                    x = xMeio;
+                    y = yMeio;
+                } else if (pista.estaNaPista(xCentro, yCentro)) {
+                    x = xCentro;
+                    y = yCentro;
+                } else {
+                    x = largada[0];
+                    y = largada[1];
+                }
+            }
+
             posicoesX.put(p, x);
             posicoesY.put(p, y);
             angulos.put(p, angulo);
@@ -164,9 +181,25 @@ public abstract class Corrida {
                     + dir * v.getDirigibilidadeTotal() * aderencia * FATOR_GIRO * deltaTempo;
             angulos.put(p, ang);
 
-            // 3. Posição
-            double x = posicoesX.get(p) + Math.cos(ang) * vel * ESCALA_VELOCIDADE * deltaTempo;
-            double y = posicoesY.get(p) + Math.sin(ang) * vel * ESCALA_VELOCIDADE * deltaTempo;
+            // 3. Posição (com contenção na área trafegável binarizada da pista)
+            double xAnt = posicoesX.get(p);
+            double yAnt = posicoesY.get(p);
+            double x = xAnt + Math.cos(ang) * vel * ESCALA_VELOCIDADE * deltaTempo;
+            double y = yAnt + Math.sin(ang) * vel * ESCALA_VELOCIDADE * deltaTempo;
+
+            if (!pista.estaNaPista(x, y)) {
+                if (pista.estaNaPista(x, yAnt)) {
+                    y = yAnt;
+                    vel *= 0.7;
+                } else if (pista.estaNaPista(xAnt, y)) {
+                    x = xAnt;
+                    vel *= 0.7;
+                } else if (pista.estaNaPista(xAnt, yAnt)) {
+                    x = xAnt;
+                    y = yAnt;
+                    vel *= 0.3;
+                }
+            }
 
             // Valor inválido: descarta este passo e para o piloto, em vez de espalhar NaN
             if (!Double.isFinite(vel) || !Double.isFinite(ang)

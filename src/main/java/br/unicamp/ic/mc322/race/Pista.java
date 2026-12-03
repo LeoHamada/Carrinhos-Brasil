@@ -25,6 +25,7 @@ public class Pista {
     private double modificadorVelocidade;
     private double modificadorAderencia;
     private List<double[]> waypoints;
+    private MascaraPista mascara;
 
     /**
      * Cria uma pista com traçado circular padrão.
@@ -190,4 +191,39 @@ public class Pista {
     public List<double[]> getWaypoints() {
         return waypoints;
     }
+
+    /**
+  * Gera e associa a máscara binária de colisão a partir da imagem da pista.
+  *
+  * @param caminhoRecursoImagem caminho do recurso da imagem (ex.: {@code /imagens/pistas/pista_unicamp.jpg})
+  */
+ public void carregarMascara(String caminhoRecursoImagem) {
+     this.mascara = MascaraPista.gerar(caminhoRecursoImagem, this);
+ }
+
+ /**
+  * Indica se a coordenada informada está dentro da área trafegável da pista.
+  *
+  * @param x coordenada X no espaço da pista
+  * @param y coordenada Y no espaço da pista
+  * @return {@code true} se o ponto for trafegável ou se não houver máscara ativa
+  */
+ public boolean estaNaPista(double x, double y) {
+     return mascara == null || mascara.estaNaPista(x, y);
+ }
+
+ /** @return {@code true} se a pista possui máscara binária ativa */
+ public boolean temMascaraAtiva() {
+     return mascara != null && mascara.isAtiva();
+ }
+
+ /** @return a máscara binária associada à pista, ou {@code null} se não carregada */
+ public MascaraPista getMascara() {
+     return mascara;
+ }
+
+ /** @return bytes do PNG de destaque do traçado binarizado, ou array vazio */
+ public byte[] getOverlayMascaraPng() {
+     return temMascaraAtiva() ? mascara.getOverlayPng() : new byte[0];
+ }
 }

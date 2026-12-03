@@ -38,11 +38,8 @@ public class TelaSelecaoMapa {
             throw new IllegalArgumentException("Modo de corrida inválido: " + modo);
         }
         this.modo = modo;
-        pistas.add(new Pista("Campus Unicamp", TipoTerreno.ASFALTO, 4000, 3, Tracados.UNICAMP));
-     pistas.add(new Pista("Circuito do Sertão", TipoTerreno.TERRA, 3500, 3, Tracados.SERTAO));
-     pistas.add(new Pista("Bairro do Limoeiro", TipoTerreno.URBANO, 3000, 4, Tracados.LIMOEIRO));
-     pistas.add(new Pista("Subida de Salvador", TipoTerreno.SUBIDA, 3200, 3, Tracados.SALVADOR));
-     pistas.add(new Pista("Trilha da Amazônia", TipoTerreno.FLORESTA, 3600, 3, Tracados.AMAZONIA));
+        pistas.add(new Pista("Unicamp", TipoTerreno.URBANO, 3000, 4, Tracados.UNICAMP));
+        pistas.add(new Pista("Amazônia", TipoTerreno.FLORESTA, 3600, 3, Tracados.AMAZONIA));
     }
 
     /**

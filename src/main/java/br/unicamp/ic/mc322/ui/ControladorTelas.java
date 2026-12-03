@@ -396,6 +396,11 @@ public class ControladorTelas {
         String caminho = troca.getRequestURI().getPath();
         Map<String, String> p = lerParametros(troca.getRequestURI().getRawQuery());
 
+        if (caminho.startsWith("/imagens/")) {
+            servirImagem(troca, caminho);
+            return;
+        }
+
         if ("/acao".equals(caminho)) {
             try {
                 executarAcao(p);
@@ -411,7 +416,7 @@ public class ControladorTelas {
         String tipo = "text/html; charset=utf-8";
         String resposta;
         if ("/tick".equals(caminho)) {
-            tipo = "text/plain; charset=utf-8";
+            tipo = "application/json; charset=utf-8";
             resposta = avancarCorrida(p);
         } else {
             String faixa = aviso.isEmpty() ? "" : "<div class='aviso'>" + escapar(aviso) + "</div>";
@@ -426,16 +431,112 @@ public class ControladorTelas {
         }
     }
 
+    private void servirImagem(HttpExchange troca, String caminho) throws IOException {
+        if (caminho.contains("..")) {
+            troca.sendResponseHeaders(403, -1);
+            troca.close();
+            return;
+        }
+        try (InputStream in = getClass().getResourceAsStream(caminho)) {
+            if (in == null) {
+                troca.sendResponseHeaders(404, -1);
+                troca.close();
+                return;
+            }
+            byte[] bytes = in.readAllBytes();
+            String lower = caminho.toLowerCase(Locale.ROOT);
+            String mime = lower.endsWith(".png") ? "image/png" : "image/jpeg";
+            troca.getResponseHeaders().set("Content-Type", mime);
+            troca.sendResponseHeaders(200, bytes.length);
+            try (OutputStream saida = troca.getResponseBody()) {
+                saida.write(bytes);
+            }
+        }
+    }
+
     private String avancarCorrida(Map<String, String> p) {
         if (corridaAtual == null) {
-            return "";
+            return "{\"emAndamento\":false,\"tempo\":0,\"volta\":0,\"voltasTotal\":0,\"vel\":0,\"carros\":[]}";
         }
         corridaAtual.aplicarComandoJogador("1".equals(p.get("acel")), "1".equals(p.get("freio")),
                 Integer.parseInt(p.getOrDefault("dir", "0")));
         corridaAtual.atualizarFisica(0.05);
-        return String.format(Locale.ROOT, "%.2f", corridaAtual.getTempoDecorrido());
+
+        int voltaJogador = corridaAtual.getVoltasCompletas().getOrDefault(jogadorAtivo, 0);
+        double velJogador = corridaAtual.getVelocidades().getOrDefault(jogadorAtivo, 0.0);
+        int voltasTotal = corridaAtual.getPista().getNumeroVoltas();
+
+        StringBuilder json = new StringBuilder();
+        json.append(String.format(Locale.ROOT,
+                "{\"tempo\":%.2f,\"emAndamento\":%b,\"volta\":%d,\"voltasTotal\":%d,\"vel\":%.1f,\"carros\":[",
+                corridaAtual.getTempoDecorrido(),
+                corridaAtual.isEmAndamento(),
+                voltaJogador,
+                voltasTotal,
+                velJogador));
+
+        Map<Piloto, Double> xs = corridaAtual.getPosicoesX();
+        Map<Piloto, Double> ys = corridaAtual.getPosicoesY();
+        Map<Piloto, Double> angs = corridaAtual.getAngulos();
+
+        boolean primeiro = true;
+        for (Piloto piloto : corridaAtual.getPilotos()) {
+            if (!primeiro) {
+                json.append(',');
+            }
+            primeiro = false;
+            double x = xs.getOrDefault(piloto, 0.0);
+            double y = ys.getOrDefault(piloto, 0.0);
+            double ang = angs.getOrDefault(piloto, 0.0);
+            String sprite = spriteDoVeiculo(piloto.getVeiculoAtivo());
+            boolean ehJogador = (piloto == jogadorAtivo);
+
+            json.append(String.format(Locale.ROOT,
+                    "{\"nome\":\"%s\",\"x\":%.2f,\"y\":%.2f,\"ang\":%.4f,\"sprite\":\"%s\",\"jogador\":%b}",
+                    escaparJson(piloto.getNome()), x, y, ang, sprite, ehJogador));
+        }
+        json.append("]}");
+        return json.toString();
     }
 
+    private String spriteDoVeiculo(Veiculo veiculo) {
+        if (veiculo == null || veiculo.getCarroceria() == null) {
+            return "/imagens/carros/fusca_sprite.png";
+        }
+        String modelo = veiculo.getCarroceria().getModeloBrasileiro();
+        if (modelo == null || modelo.isBlank()) {
+            modelo = veiculo.getCarroceria().getNome();
+        }
+        String m = modelo.toLowerCase(Locale.ROOT);
+        if (m.contains("uno")) {
+            return "/imagens/carros/uno_sprite.png";
+        }
+        if (m.contains("gol")) {
+            return "/imagens/carros/gol_sprite.png";
+        }
+        if (m.contains("bras")) {
+            return "/imagens/carros/brasilia_sprite.png";
+        }
+        if (m.contains("gurgel")) {
+            return "/imagens/carros/gurgel_sprite.png";
+        }
+        if (m.contains("opala")) {
+            return "/imagens/carros/opala_sprite.png";
+        }
+        if (m.contains("troller")) {
+            return "/imagens/carros/troller_sprite.png";
+        }
+        return "/imagens/carros/fusca_sprite.png";
+    }
+
+    private static String escaparJson(String texto) {
+        if (texto == null) {
+            return "";
+        }
+        return texto.replace("\\", "\\\\").replace("\"", "\\\"");
+    }
+
+    
     private void executarAcao(Map<String, String> p) {
         switch (p.getOrDefault("a", "")) {
             case "menu":

@@ -2,11 +2,13 @@ package br.unicamp.ic.mc322.ui;
 
 import br.unicamp.ic.mc322.model.*;
 import br.unicamp.ic.mc322.race.Corrida;
+import br.unicamp.ic.mc322.race.TipoTerreno;
 import java.util.*;
 
 /**
- * Tela HTML da corrida: renderiza o mapa visto de cima (top-down) em canvas,
- * captura os comandos de teclado no navegador e exibe o resultado final ao término.
+ * Tela HTML da corrida: renderiza o mapa visto de cima (top-down) em canvas
+ * com os sprites dos veículos e pistas, captura os comandos de teclado no navegador
+ * e exibe o resultado final ao término.
  *
  * @author Felipe Araújo
  */
@@ -24,7 +26,7 @@ public class TelaCorrida {
     }
 
     /**
-     * Monta o HTML da corrida em andamento com cronômetro, velocímetro opcional,
+     * Monta o HTML da corrida em andamento com cronômetro, voltas, velocímetro opcional,
      * canvas da pista e script de leitura de teclado.
      *
      * @param ctrl Controlador principal das telas.
@@ -35,22 +37,32 @@ public class TelaCorrida {
         Corrida corrida = ctrl.getCorridaAtual();
         exibirVelocimetro = c.isExibirVelocimetro();
         corpo.setLength(0);
-        corpo.append("<p>Tempo: <b id='tempo'>0.00</b> s</p>");
+
+        corpo.append("<div class='caixa'>")
+                .append("<b>Pista:</b> ").append(ControladorTelas.escapar(corrida.getPista().getNome()))
+                .append(" | <b>Tempo:</b> <span id='tempo'>0.00</span> s")
+                .append(" | <b>Volta:</b> <span id='volta'>0</span> / ")
+                .append(corrida.getPista().getNumeroVoltas());
         if (exibirVelocimetro) {
-            corpo.append("<p>Velocidade máxima do veículo: ")
+            corpo.append(" | <b>Velocidade:</b> <span id='vel'>0.0</span> / ")
                     .append(String.format(Locale.ROOT, "%.1f",
-                            ctrl.getJogadorAtivo().getVeiculoAtivo().getVelocidadeMaximaTotal()))
-                    .append("</p>");
+                            ctrl.getJogadorAtivo().getVeiculoAtivo().getVelocidadeMaximaTotal()));
         }
+        corpo.append("<br><small>Controles: Acelerar [").append(ControladorTelas.escapar(c.getTeclaAcelerar()))
+                .append("] | Frear [").append(ControladorTelas.escapar(c.getTeclaFrear()))
+                .append("] | Esquerda [").append(ControladorTelas.escapar(c.getTeclaEsquerda()))
+                .append("] | Direita [").append(ControladorTelas.escapar(c.getTeclaDireita()))
+                .append("]</small></div>");
+
         renderizarTopDown(corrida);
         processarTeclado();
-        corpo.append("<a class='b' href='/acao?a=finalizar'>Encerrar corrida</a>");
+        corpo.append("<div style='margin-top:0.6rem'><a class='b' href='/acao?a=finalizar'>Encerrar corrida</a></div>");
         html = ControladorTelas.pagina("Corrida", corpo.toString());
     }
 
     /**
-     * Gera o elemento {@code <canvas>} e o script responsáveis por desenhar o traçado
-     * da pista visto de cima, conectando seus waypoints.
+     * Gera o elemento {@code <canvas>} e o script responsáveis por desenhar o fundo da pista,
+     * o traçado dos waypoints e os sprites rotacionados dos veículos em tempo real.
      *
      * @param corrida Corrida cuja pista será desenhada.
      */
@@ -66,21 +78,59 @@ public class TelaCorrida {
             }
         }
         pontos.append(']');
-        corpo.append("<canvas id='mapa' width='900' height='520' style='background:#12151b;max-width:100%'></canvas>")
-                .append("<script>(function(){var W=").append(pontos).append(";if(!W.length)return;")
+
+        String imgPista = imagemDaPista(corrida.getPista().getTipoTerreno());
+
+        corpo.append("<canvas id='mapa' width='900' height='520' style='background:#12151b;max-width:100%;border-radius:8px;display:block'></canvas>")
+                .append("<script>(function(){")
+                .append("var W=").append(pontos).append(";")
                 .append("var c=document.getElementById('mapa'),g=c.getContext('2d');")
+                .append("var pistaImg=new Image();pistaImg.src='").append(imgPista).append("';")
+                .append("var cacheSprites={};")
+                .append("function obterSprite(src){")
+                .append("if(!cacheSprites[src]){var im=new Image();im.src=src;cacheSprites[src]=im;}")
+                .append("return cacheSprites[src];}")
                 .append("var xs=W.map(function(a){return a[0]}),ys=W.map(function(a){return a[1]});")
-                .append("var x0=Math.min.apply(null,xs),y0=Math.min.apply(null,ys);")
-                .append("var s=Math.min((c.width-40)/((Math.max.apply(null,xs)-x0)||1),")
-                .append("(c.height-40)/((Math.max.apply(null,ys)-y0)||1));")
-                .append("g.strokeStyle='#e8a317';g.lineWidth=8;g.beginPath();")
-                .append("W.forEach(function(a,i){var X=20+(a[0]-x0)*s,Y=20+(a[1]-y0)*s;")
-                .append("if(i==0)g.moveTo(X,Y);else g.lineTo(X,Y);});g.closePath();g.stroke();})();</script>");
+                .append("var x0=Math.min.apply(null,xs),x1=Math.max.apply(null,xs);")
+                .append("var y0=Math.min.apply(null,ys),y1=Math.max.apply(null,ys);")
+                .append("var margem=48;")
+                .append("var s=Math.min((c.width-2*margem)/((x1-x0)||1),(c.height-2*margem)/((y1-y0)||1));")
+                .append("var ox=(c.width-(x1-x0)*s)/2,oy=(c.height-(y1-y0)*s)/2;")
+                .append("function sx(x){return ox+(x-x0)*s;}")
+                .append("function sy(y){return oy+(y-y0)*s;}")
+                .append("window.atualizarCorrida=function(estado){")
+                .append("g.clearRect(0,0,c.width,c.height);")
+                .append("if(pistaImg.complete&&pistaImg.naturalWidth>0){g.drawImage(pistaImg,0,0,c.width,c.height);}")
+                .append("else{g.fillStyle='#12151b';g.fillRect(0,0,c.width,c.height);}")
+                .append("if(W.length){")
+                .append("g.save();g.strokeStyle='rgba(232,163,23,0.45)';g.lineWidth=6;g.setLineDash([12,8]);g.beginPath();")
+                .append("W.forEach(function(a,i){var X=sx(a[0]),Y=sy(a[1]);if(i===0)g.moveTo(X,Y);else g.lineTo(X,Y);});")
+                .append("g.closePath();g.stroke();g.restore();")
+                .append("g.save();g.fillStyle='#ffffff';g.strokeStyle='#111';g.lineWidth=2;g.beginPath();")
+                .append("g.arc(sx(W[0][0]),sy(W[0][1]),9,0,Math.PI*2);g.fill();g.stroke();g.restore();")
+                .append("}")
+                .append("if(!estado||!estado.carros)return;")
+                .append("estado.carros.forEach(function(car){")
+                .append("var cx=sx(car.x),cy=sy(car.y);")
+                .append("g.save();g.translate(cx,cy);g.rotate(car.ang+Math.PI/2);")
+                .append("g.imageSmoothingEnabled=false;")
+                .append("var img=obterSprite(car.sprite);")
+                .append("if(img.complete&&img.naturalWidth>0){g.drawImage(img,-13,-22,26,44);}")
+                .append("else{g.fillStyle=car.jogador?'#ffd000':'#e63946';g.fillRect(-10,-18,20,36);}")
+                .append("g.restore();")
+                .append("g.save();g.font='bold 12px sans-serif';g.textAlign='center';")
+                .append("g.fillStyle='rgba(0,0,0,0.7)';g.fillRect(cx-34,cy-36,68,15);")
+                .append("g.fillStyle=car.jogador?'#ffd000':'#ffffff';g.fillText(car.nome,cx,cy-24);g.restore();")
+                .append("});};")
+                .append("pistaImg.onload=function(){window.atualizarCorrida(null);};")
+                .append("window.atualizarCorrida(null);")
+                .append("})();</script>");
     }
 
     /**
-     * Injeta o script que vincula o teclado do navegador às teclas configuradas
-     * e envia periodicamente os comandos de direção e aceleração ao servidor (a cada 50 ms).
+     * Injeta o script que vincula o teclado do navegador às teclas configuradas,
+     * envia periodicamente os comandos de direção e aceleração ao servidor (a cada 50 ms)
+     * e redesenha os veículos no canvas a partir do estado recebido em JSON.
      */
     public void processarTeclado() {
         Configuracao c = ctrl.getConfiguracao();
@@ -90,13 +140,23 @@ public class TelaCorrida {
                 .append("var K={acel:n('").append(js(c.getTeclaAcelerar())).append("'),")
                 .append("freio:n('").append(js(c.getTeclaFrear())).append("'),")
                 .append("esq:n('").append(js(c.getTeclaEsquerda())).append("'),")
-                .append("dir:n('").append(js(c.getTeclaDireita())).append("')};var p={};")
-                .append("document.addEventListener('keydown',function(e){p[n(e.key)]=true;e.preventDefault();});")
-                .append("document.addEventListener('keyup',function(e){p[n(e.key)]=false;});")
-                .append("setInterval(function(){var d=(p[K.dir]?1:0)-(p[K.esq]?1:0);")
+                .append("dir:n('").append(js(c.getTeclaDireita())).append("')};")
+                .append("var teclasJogo={};teclasJogo[K.acel]=true;teclasJogo[K.freio]=true;teclasJogo[K.esq]=true;teclasJogo[K.dir]=true;")
+                .append("var p={},ocupado=false;")
+                .append("document.addEventListener('keydown',function(e){var t=n(e.key);if(teclasJogo[t]){p[t]=true;e.preventDefault();}});")
+                .append("document.addEventListener('keyup',function(e){var t=n(e.key);if(teclasJogo[t]){p[t]=false;}});")
+                .append("var timer=setInterval(function(){if(ocupado)return;ocupado=true;")
+                .append("var d=(p[K.dir]?1:0)-(p[K.esq]?1:0);")
                 .append("fetch('/tick?acel='+(p[K.acel]?1:0)+'&freio='+(p[K.freio]?1:0)+'&dir='+d)")
-                .append(".then(function(r){return r.text();})")
-                .append(".then(function(t){document.getElementById('tempo').textContent=t;});},50);")
+                .append(".then(function(r){return r.json();})")
+                .append(".then(function(dados){")
+                .append("document.getElementById('tempo').textContent=Number(dados.tempo).toFixed(2);")
+                .append("var elVolta=document.getElementById('volta');if(elVolta)elVolta.textContent=dados.volta;")
+                .append("var elVel=document.getElementById('vel');if(elVel)elVel.textContent=Number(dados.vel).toFixed(1);")
+                .append("if(window.atualizarCorrida)window.atualizarCorrida(dados);")
+                .append("if(dados.emAndamento===false){clearInterval(timer);window.location.href='/acao?a=finalizar';}")
+                .append("ocupado=false;})")
+                .append(".catch(function(){ocupado=false;});},50);")
                 .append("})();</script>");
     }
 
@@ -109,6 +169,23 @@ public class TelaCorrida {
         html = ControladorTelas.pagina("Resultado final",
                 "<pre>" + ControladorTelas.escapar(resumo) + "</pre>"
                         + "<a class='b' href='/acao?a=menu'>Voltar ao menu</a>");
+    }
+
+    private static String imagemDaPista(TipoTerreno terreno) {
+        if (terreno == null) {
+            return "/imagens/pistas/pista_urbano.jpg";
+        }
+        switch (terreno) {
+            case FLORESTA:
+                return "/imagens/pistas/pista_floresta.jpg";
+            case TERRA:
+            case SUBIDA:
+                return "/imagens/pistas/pista_terra.jpg";
+            case URBANO:
+            case ASFALTO:
+            default:
+                return "/imagens/pistas/pista_urbano.jpg";
+        }
     }
 
     private static String js(String texto) {

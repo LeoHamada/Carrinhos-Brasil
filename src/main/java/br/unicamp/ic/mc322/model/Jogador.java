@@ -1,7 +1,6 @@
 package br.unicamp.ic.mc322.model;
 
 import br.unicamp.ic.mc322.exception.SaldoInsuficienteException;
-import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
@@ -15,7 +14,7 @@ import java.util.Map;
  *
  * @author Luis Gustavo
  */
-public class Jogador extends Piloto implements Serializable {
+public class Jogador extends Piloto {
 
     private static final long serialVersionUID = 1L;
 

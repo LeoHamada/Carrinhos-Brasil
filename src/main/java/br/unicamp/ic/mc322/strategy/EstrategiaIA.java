@@ -1,7 +1,6 @@
 package br.unicamp.ic.mc322.strategy;
 
 import br.unicamp.ic.mc322.model.Veiculo;
-import br.unicamp.ic.mc322.race.Bot;
 import br.unicamp.ic.mc322.race.DificuldadeBot;
 import br.unicamp.ic.mc322.race.Pista;
 

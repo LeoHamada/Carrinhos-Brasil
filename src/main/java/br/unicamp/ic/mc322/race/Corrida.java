@@ -19,7 +19,16 @@ import br.unicamp.ic.mc322.model.Veiculo;
 public abstract class Corrida {
 
     private static final double ATRITO = 5.0;
-    private static final double FATOR_GIRO = 0.1;
+    private static final double FATOR_GIRO = 0.15;
+    private static final double ESCALA_VELOCIDADE = 150.0;
+
+    // Largada em grade: distância entre filas e entre lados, em "raios de chegada"
+    private static final double ESPACO_FILA = 0.7;
+    private static final double ESPACO_LADO = 0.35;
+
+    // Proteções dos bots, em "raios de chegada"
+    private static final double LIMITE_FORA_DA_PISTA = 6.0;
+    private static final double RAIO_PASSOU_DIRETO = 4.0;
 
     protected Pista pista;
     protected List<Piloto> pilotos;
@@ -58,8 +67,8 @@ public abstract class Corrida {
     }
 
     /**
-     * Coloca todos os pilotos na largada (primeiro waypoint, virados para o
-     * segundo) e marca a corrida como em andamento.
+     * Coloca os pilotos na largada em grade (duas colunas, uma fila atrás da
+     * outra, virados para o segundo waypoint) e marca a corrida como em andamento.
      *
      * @throws PecaQuebradaException se uma subclasse recusar a largada por peça quebrada
      */
@@ -69,9 +78,31 @@ public abstract class Corrida {
         double[] proximo = pontos.get(1);
         double angulo = Math.atan2(proximo[1] - largada[1], proximo[0] - largada[0]);
 
-        for (Piloto p : pilotos) {
-            posicoesX.put(p, largada[0]);
-            posicoesY.put(p, largada[1]);
+        double raioChegada = pista.getComprimentoVolta() / pontos.size();
+        double espacoFila = raioChegada * ESPACO_FILA;
+        double espacoLado = raioChegada * ESPACO_LADO;
+        double frenteX = Math.cos(angulo);
+        double frenteY = Math.sin(angulo);
+
+        for (int i = 0; i < pilotos.size(); i++) {
+            Piloto p = pilotos.get(i);
+
+            int fila = i / 2;
+            double lado = 0.0; // piloto sozinho (treino) fica no centro
+            if (pilotos.size() > 1) {
+                if (i % 2 == 0) {
+                    lado = 1.0;  // esquerda
+                } else {
+                    lado = -1.0; // direita
+                }
+            }
+
+            // "esquerda" do carro = (-frenteY, frenteX); "atrás" = -frente
+            double x = largada[0] - frenteX * fila * espacoFila - frenteY * lado * espacoLado;
+            double y = largada[1] - frenteY * fila * espacoFila + frenteX * lado * espacoLado;
+
+            posicoesX.put(p, x);
+            posicoesY.put(p, y);
             angulos.put(p, angulo);
             velocidades.put(p, 0.0);
             proximoWaypoint.put(p, 1);
@@ -80,6 +111,14 @@ public abstract class Corrida {
 
         tempoDecorrido = 0;
         emAndamento = true;
+    }
+
+    /** Garante um comando válido: sem NaN/infinito e entre -1 e 1. */
+    private double limitar(double valor) {
+        if (Double.isNaN(valor) || Double.isInfinite(valor)) {
+            return 0.0;
+        }
+        return Math.max(-1.0, Math.min(1.0, valor));
     }
 
     /**
@@ -94,13 +133,17 @@ public abstract class Corrida {
         tempoDecorrido += deltaTempo;
 
         List<double[]> pontos = pista.getWaypoints();
-        double raioChegada = pista.getComprimentoVolta() / pontos.size();
+        int n = pontos.size();
+        double raioChegada = pista.getComprimentoVolta() / n;
 
         for (Piloto p : pilotos) {
             Veiculo v = p.getVeiculoAtivo();
             double[] comando = obterComando(p);
-            double acel = comando[0];
-            double dir = comando[1];
+            if (comando == null || comando.length < 2) {
+                comando = new double[] {0.0, 0.0};
+            }
+            double acel = limitar(comando[0]);
+            double dir = limitar(comando[1]);
 
             // 1. Velocidade (freio vale o dobro; sem comando, o atrito desacelera)
             double velMax = v.getVelocidadeMaximaTotal() * pista.getModificadorVelocidade();
@@ -122,19 +165,47 @@ public abstract class Corrida {
             angulos.put(p, ang);
 
             // 3. Posição
-            double x = posicoesX.get(p) + Math.cos(ang) * vel * deltaTempo;
-            double y = posicoesY.get(p) + Math.sin(ang) * vel * deltaTempo;
+            double x = posicoesX.get(p) + Math.cos(ang) * vel * ESCALA_VELOCIDADE * deltaTempo;
+            double y = posicoesY.get(p) + Math.sin(ang) * vel * ESCALA_VELOCIDADE * deltaTempo;
+
+            // Valor inválido: descarta este passo e para o piloto, em vez de espalhar NaN
+            if (!Double.isFinite(vel) || !Double.isFinite(ang)
+                    || !Double.isFinite(x) || !Double.isFinite(y)) {
+                velocidades.put(p, 0.0);
+                continue;
+            }
+            velocidades.put(p, vel);
+            angulos.put(p, ang);
             posicoesX.put(p, x);
             posicoesY.put(p, y);
 
             // 4. Waypoints e voltas
             int alvo = proximoWaypoint.get(p);
             double[] ponto = pontos.get(alvo);
-            if (Math.hypot(ponto[0] - x, ponto[1] - y) < raioChegada) {
+            double dx = ponto[0] - x;
+            double dy = ponto[1] - y;
+            double distancia = Math.hypot(dx, dy);
+
+            // Bot perdido (longe demais do alvo): volta para o waypoint anterior, parado
+            if (p != jogador && distancia > LIMITE_FORA_DA_PISTA * raioChegada) {
+                double[] anterior = pontos.get((alvo - 1 + n) % n);
+                posicoesX.put(p, anterior[0]);
+                posicoesY.put(p, anterior[1]);
+                angulos.put(p, Math.atan2(ponto[1] - anterior[1], ponto[0] - anterior[0]));
+                velocidades.put(p, 0.0);
+                continue;
+            }
+
+            boolean chegou = distancia < raioChegada;
+            // Passou direto: o waypoint ficou para trás do carro, mas ainda perto
+            boolean passouDireto = distancia < RAIO_PASSOU_DIRETO * raioChegada
+                    && (dx * Math.cos(ang) + dy * Math.sin(ang)) < 0;
+
+            if (chegou || passouDireto) {
                 if (alvo == 0) {
                     voltasCompletas.put(p, voltasCompletas.get(p) + 1);
                 }
-                proximoWaypoint.put(p, (alvo + 1) % pontos.size());
+                proximoWaypoint.put(p, (alvo + 1) % n);
             }
         }
 
@@ -205,5 +276,23 @@ public abstract class Corrida {
 
     public Map<Piloto, Double> getAngulos() {
         return angulos;
+    }
+
+    /**
+     * Devolve o mapa de velocidades atuais de cada piloto.
+     *
+     * @return mapa associando cada piloto à sua velocidade atual
+     */
+    public Map<Piloto, Double> getVelocidades() {
+        return velocidades;
+    }
+
+    /**
+     * Devolve o mapa de voltas completas de cada piloto.
+     *
+     * @return mapa associando cada piloto ao número de voltas completas
+     */
+    public Map<Piloto, Integer> getVoltasCompletas() {
+        return voltasCompletas;
     }
 }

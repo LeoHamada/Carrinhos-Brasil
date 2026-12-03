@@ -177,15 +177,16 @@ public class TelaCorrida {
         }
         switch (terreno) {
             case FLORESTA:
-                return "/imagens/pistas/pista_floresta.jpg";
+                return "/imagens/pistas/pista_amazonia.jpg";
             case TERRA:
+                return "/imagens/pistas/pista_caatinga.jpg";
             case SUBIDA:
-                return "/imagens/pistas/pista_terra.jpg";
             case URBANO:
+                return "/imagens/pistas/pista_unicamp.jpg";
             case ASFALTO:
                 return "/imagens/pistas/pista_interlagos.jpg";
             default:
-                return "/imagens/pistas/pista_urbano.jpg";
+                return "/imagens/pistas/pista_interlagos.jpg";
         }
     }
 

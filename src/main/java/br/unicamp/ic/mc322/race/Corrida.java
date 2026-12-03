@@ -19,7 +19,7 @@ import br.unicamp.ic.mc322.model.Veiculo;
 public abstract class Corrida {
 
     private static final double ATRITO = 5.0;
-    private static final double FATOR_GIRO = 0.02;
+    private static final double FATOR_GIRO = 0.01;
     private static final double ESCALA_VELOCIDADE = 150.0;
 
     // Largada em grade: distância entre filas e entre lados, em "raios de chegada"

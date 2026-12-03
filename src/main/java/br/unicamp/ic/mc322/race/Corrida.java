@@ -348,33 +348,67 @@ public abstract class Corrida {
      */
     public abstract String finalizarCorrida();
 
+    /**
+     * Retorna a pista em que a corrida está sendo disputada.
+     *
+     * @return pista da corrida
+     */
     public Pista getPista() {
-        return pista;
+    return pista;
     }
 
+    /**
+     * Retorna a lista de pilotos participantes (jogador e bots).
+     *
+     * @return lista de pilotos da corrida
+     */
     public List<Piloto> getPilotos() {
-        return pilotos;
+    return pilotos;
     }
 
+    /**
+     * Retorna o tempo total decorrido desde a largada, em segundos.
+     *
+     * @return tempo decorrido em segundos
+     */
     public double getTempoDecorrido() {
-        return tempoDecorrido;
+    return tempoDecorrido;
     }
 
-    // Acrescentar ao UML.
+    /**
+     * Indica se a simulação da corrida ainda está ativa.
+     *
+     * @return {@code true} se a corrida estiver em andamento; {@code false} caso contrário
+     */
     public boolean isEmAndamento() {
-        return emAndamento;
+    return emAndamento;
     }
 
+    /**
+     * Retorna o mapa de coordenadas X atuais de cada piloto.
+     *
+     * @return mapa associando cada piloto à sua posição X
+     */
     public Map<Piloto, Double> getPosicoesX() {
-        return posicoesX;
+    return posicoesX;
     }
 
+    /**
+     * Retorna o mapa de coordenadas Y atuais de cada piloto.
+     *
+     * @return mapa associando cada piloto à sua posição Y
+     */
     public Map<Piloto, Double> getPosicoesY() {
-        return posicoesY;
+    return posicoesY;
     }
 
+    /**
+     * Retorna o mapa de ângulos de orientação atuais (em radianos) de cada piloto.
+     *
+     * @return mapa associando cada piloto ao seu ângulo atual
+     */
     public Map<Piloto, Double> getAngulos() {
-        return angulos;
+    return angulos;
     }
 
     /**

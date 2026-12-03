@@ -18,7 +18,7 @@ import java.util.*;
  * {@link LojaAutoPecas}, {@link GerenciadorSave} e {@link Corrida}) e centraliza toda a
  * navegação entre telas.
  *
- * <p>Contrato com as telas (todas no pacote {@code view}): cada tela possui o método
+ * <p>Contrato com as telas (todas no pacote {@code ui}): cada tela possui o método
  * {@code exibir(ControladorTelas ctrl)}, responsável por montar a página HTML, e
  * {@code toString()}, que devolve o HTML gerado ao controlador. {@link TelaSelecaoMapa}
  * recebe o modo no construtor; as demais possuem construtor sem argumentos.</p>
@@ -51,7 +51,11 @@ public class ControladorTelas {
     private TelaConfiguracoes telaConfiguracoes;
     private TelaCorrida telaCorrida;
 
-    // ------------------------------------------------------------------ início
+    /**
+    * Cria uma nova instância do controlador de telas.
+    */
+    public ControladorTelas() {
+    }
 
     /**
      * Ponto de entrada da interface gráfica: inicializa serviços, carrega configurações,

@@ -100,6 +100,18 @@ public class Bot extends Piloto {
         return dificuldade;
     }
 
+    /**
+  * Calcula os comandos de movimentação do bot mirando diretamente o waypoint
+  * sincronizado pela corrida.
+  *
+  * @param pista      Pista atual da corrida.
+  * @param x          Posição X atual do bot.
+  * @param y          Posição Y atual do bot.
+  * @param ang        Ângulo atual do bot em radianos.
+  * @param indiceAlvo Índice do próximo waypoint alvo na lista da pista.
+  * @return Vetor {@code {aceleracao, direcao}} calculado pela estratégia ativa.
+  * @throws IllegalArgumentException Se a pista for nula.
+  */
     public double[] decidirMovimento(Pista pista, double x, double y, double ang, int indiceAlvo) {
         if (pista == null) {
             throw new IllegalArgumentException("A pista não pode ser nula.");

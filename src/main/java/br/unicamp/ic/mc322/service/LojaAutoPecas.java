@@ -93,6 +93,7 @@ public class LojaAutoPecas {
      * @param item    Componente selecionado do catálogo.
      * @throws IllegalArgumentException   Se jogador/item forem nulos ou se o item não existir no catálogo.
      * @throws SaldoInsuficienteException Se o jogador não atingir o nível mínimo ou não tiver moedas suficientes.
+     * @throws IllegalStateException      Se o jogador já possuir esse componente no inventário.
      */
     public void comprarComponente(Jogador jogador, Componente item) {
         if (jogador == null || item == null) {

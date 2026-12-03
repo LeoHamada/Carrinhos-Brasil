@@ -212,4 +212,38 @@ class JogadorLojaTest {
         assertThrows(IllegalArgumentException.class, () -> jogador.equiparComponente(motorExterno));
         assertThrows(IllegalArgumentException.class, () -> jogador.repararComponente(motorExterno));
     }
+
+    @Test
+    void lojaBloqueiaCompraDeComponenteDuplicadoSemDebitarMoedas() {
+        Jogador jogador = criarJogadorPadrao();
+        LojaAutoPecas loja = new LojaAutoPecas();
+
+        Componente suspOriginalLoja = loja.listarDisponiveis().stream()
+                .filter(c -> c.getNome().equalsIgnoreCase("Suspensão Original"))
+                .findFirst()
+                .orElseThrow();
+
+        jogador.adicionarMoedas(suspOriginalLoja.getCusto() * 2);
+        loja.comprarComponente(jogador, suspOriginalLoja);
+        int moedasAposPrimeiraCompra = jogador.getMoedas();
+
+        assertThrows(IllegalStateException.class,
+                () -> loja.comprarComponente(jogador, suspOriginalLoja));
+        assertEquals(moedasAposPrimeiraCompra, jogador.getMoedas());
+
+        // Mesmo sendo outra instância com o mesmo nome e classe já presente no inventário
+        jogador.adicionarXp(100); // sobe para nível 2
+        jogador.adicionarComponente(new Suspensao("Suspensão Esportiva Rebaixada", 1.6, 260, 2));
+        Componente suspEsportivaLoja = loja.listarDisponiveis().stream()
+                .filter(c -> c.getNome().equalsIgnoreCase("Suspensão Esportiva Rebaixada"))
+                .findFirst()
+                .orElseThrow();
+
+        jogador.adicionarMoedas(suspEsportivaLoja.getCusto());
+        int moedasAntes = jogador.getMoedas();
+
+        assertThrows(IllegalStateException.class,
+                () -> loja.comprarComponente(jogador, suspEsportivaLoja));
+        assertEquals(moedasAntes, jogador.getMoedas());
+    }
 }

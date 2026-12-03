@@ -65,6 +65,12 @@ public class ControladorTelas {
         configuracao = carregarConfiguracaoOuPadrao();
         try {
             servidor = HttpServer.create(new InetSocketAddress("localhost", PORTA), 0);
+        } catch (BindException e) {
+            try {
+                servidor = HttpServer.create(new InetSocketAddress("localhost", 0), 0);
+            } catch (IOException ex) {
+                throw new IllegalStateException("Não foi possível abrir uma porta HTTP livre: " + ex.getMessage(), ex);
+            }
         } catch (IOException e) {
             throw new IllegalStateException("Não foi possível abrir a porta " + PORTA + ": " + e.getMessage(), e);
         }
@@ -72,7 +78,8 @@ public class ControladorTelas {
         servidor.start();
         abrirMenuPrincipal();
 
-        String url = "http://localhost:" + PORTA + "/";
+        int portaReal = servidor.getAddress().getPort();
+        String url = "http://localhost:" + portaReal + "/";
         System.out.println("Carrinhos Brasil rodando em " + url);
         try {
             if (java.awt.Desktop.isDesktopSupported()) {

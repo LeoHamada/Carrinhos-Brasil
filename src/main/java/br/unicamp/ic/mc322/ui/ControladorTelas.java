@@ -182,11 +182,10 @@ public class ControladorTelas {
         if (!exigirJogador()) {
             return;
         }
-
         try {
             corrida.iniciarCorrida();
         } catch (PecaQuebradaException e) {
-            avisar(e.getMessage() + ".");
+            avisar("Seu carro tem peça quebrada. Repare na Garagem ou faça um Treino para juntar moedas.");
             abrirGaragem();
             return;
         } catch (Exception e) {
@@ -380,7 +379,21 @@ public class ControladorTelas {
         Motor motor = new Motor("Motor Boxer 1300", 46, 120, 1, 110.0);
         Roda roda = new Roda("Roda Pingão Aro 13", "Urbano", 13, 80, 1);
         Suspensao suspensao = new Suspensao("Suspensão Original", 1.0, 90, 1);
-        return new Jogador(nome.trim(), new Veiculo(carroceria, motor, roda, suspensao));
+
+        Jogador novoJogador = new Jogador(nome.trim(), new Veiculo(carroceria, motor, roda, suspensao));
+        garantirPecasNoInventario(novoJogador);
+        return novoJogador;
+    }
+
+    private void garantirPecasNoInventario(Jogador jogador) {
+        if (jogador == null || jogador.getVeiculoAtivo() == null) {
+            return;
+        }
+        Veiculo v = jogador.getVeiculoAtivo();
+        jogador.adicionarComponente(v.getCarroceria());
+        jogador.adicionarComponente(v.getMotor());
+        jogador.adicionarComponente(v.getRoda());
+        jogador.adicionarComponente(v.getSuspensao());
     }
 
     // ------------------------------------------------------------------- HTTP
@@ -536,7 +549,9 @@ public class ControladorTelas {
                 abrirMenuPrincipal();
                 break;
             case "perfil":
-                setJogadorAtivo(gerenciadorSave.carregarJogadorTexto(p.get("nome")));
+                Jogador carregado = gerenciadorSave.carregarJogadorTexto(p.get("nome"));
+                garantirPecasNoInventario(carregado);
+                setJogadorAtivo(carregado);
                 abrirMenuPrincipal();
                 break;
             case "novoperfil":

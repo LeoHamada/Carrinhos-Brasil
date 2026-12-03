@@ -1,5 +1,7 @@
 package br.unicamp.ic.mc322;
 
+import br.unicamp.ic.mc322.race.TipoTerreno;
+
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import org.junit.jupiter.api.Test;

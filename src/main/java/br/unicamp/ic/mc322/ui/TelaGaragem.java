@@ -31,15 +31,24 @@ public class TelaGaragem {
         this.ctrl = ctrl;
         corpo.setLength(0);
         atualizarStatusVeiculo();
-        List<Componente> inventario = ctrl.getJogadorAtivo().getInventarioComponentes();
-        corpo.append("<div class='caixa'><h2>Inventário</h2><table><tr><th>Componente</th>")
-                .append("<th>Melhoria</th><th>Durabilidade</th><th></th></tr>");
+        Jogador j = ctrl.getJogadorAtivo();
+        Veiculo v = j.getVeiculoAtivo();
+        List<Componente> inventario = j.getInventarioComponentes();
+        corpo.append("<div class='caixa'><h2>Inventário (Moedas: ").append(j.getMoedas())
+                .append(")</h2><table><tr><th>Componente</th>")
+                .append("<th>Melhoria</th><th>Durabilidade</th><th>Ações</th></tr>");
         for (int i = 0; i < inventario.size(); i++) {
             Componente c = inventario.get(i);
-            corpo.append("<tr><td>").append(ControladorTelas.escapar(c.getNome())).append("</td><td>")
+            boolean equipado = (c == v.getCarroceria() || c == v.getMotor()
+                    || c == v.getRoda() || c == v.getSuspensao());
+            corpo.append("<tr><td>").append(ControladorTelas.escapar(c.getNome()))
+                    .append(equipado ? " <b>(Equipado)</b>" : "").append("</td><td>")
                     .append(c.getNivelMelhoria()).append("</td><td>")
-                    .append(String.format(Locale.ROOT, "%.0f", c.getDurabilidade())).append("</td><td>")
-                    .append("<a class='b' href='/acao?a=equipar&i=").append(i).append("'>Equipar</a>");
+                    .append(String.format(Locale.ROOT, "%.0f / %.0f", c.getDurabilidade(), c.getDurabilidadeMaxima()))
+                    .append("</td><td>");
+            if (!equipado) {
+                corpo.append("<a class='b' href='/acao?a=equipar&i=").append(i).append("'>Equipar</a>");
+            }
             if (c.getDurabilidade() < c.getDurabilidadeMaxima()) {
                 corpo.append("<a class='b' href='/acao?a=reparar&i=").append(i).append("'>Reparar (")
                         .append(c.calcularCustoReparo()).append(" moedas)</a>");

@@ -41,8 +41,13 @@ public class CorridaTreino extends Corrida {
             jogador.registrarRecorde(pista.getNome(), tempoFinal);
         }
 
+        
+
         int xp = calcularXpGanho(tempoFinal);
-        jogador.adicionarXp(xp);
+        if (xp > 0) {
+            jogador.adicionarXp(xp);
+        }
+        jogador.adicionarMoedas(ajudaCustoMoedas);
         jogador.adicionarMoedas(ajudaCustoMoedas);
 
         return String.format("Treino concluído em %.2f s%s | +%d XP | +%d moedas",

@@ -1,3 +1,5 @@
+package br.unicamp.ic.mc322;
+
 import static org.junit.jupiter.api.Assertions.*;
 
 import org.junit.jupiter.api.Test;

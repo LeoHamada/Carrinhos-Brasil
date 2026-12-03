@@ -7,6 +7,7 @@ import br.unicamp.ic.mc322.race.CorridaTreino;
 import br.unicamp.ic.mc322.race.DificuldadeBot;
 import br.unicamp.ic.mc322.race.Pista;
 import br.unicamp.ic.mc322.race.TipoTerreno;
+import br.unicamp.ic.mc322.race.Tracados;
 import java.util.*;
 
 /**
@@ -37,11 +38,11 @@ public class TelaSelecaoMapa {
             throw new IllegalArgumentException("Modo de corrida inválido: " + modo);
         }
         this.modo = modo;
-        pistas.add(new Pista("Autódromo Brasil", TipoTerreno.ASFALTO, 4000, 3));
-        pistas.add(new Pista("Estrada de Terra", TipoTerreno.TERRA, 3500, 3));
-        pistas.add(new Pista("Circuito Urbano", TipoTerreno.URBANO, 3000, 4));
-        pistas.add(new Pista("Serra Íngreme", TipoTerreno.SUBIDA, 3200, 3));
-        pistas.add(new Pista("Trilha da Floresta", TipoTerreno.FLORESTA, 3600, 3));
+        pistas.add(new Pista("Campus Unicamp", TipoTerreno.ASFALTO, 4000, 3, Tracados.UNICAMP));
+     pistas.add(new Pista("Circuito do Sertão", TipoTerreno.TERRA, 3500, 3, Tracados.SERTAO));
+     pistas.add(new Pista("Bairro do Limoeiro", TipoTerreno.URBANO, 3000, 4, Tracados.LIMOEIRO));
+     pistas.add(new Pista("Subida de Salvador", TipoTerreno.SUBIDA, 3200, 3, Tracados.SALVADOR));
+     pistas.add(new Pista("Trilha da Amazônia", TipoTerreno.FLORESTA, 3600, 3, Tracados.AMAZONIA));
     }
 
     /**
@@ -66,7 +67,7 @@ public class TelaSelecaoMapa {
         corpo.append("</select></div>");
         if (campeonato) {
             corpo.append("<div class='caixa'><h2>Bots</h2><select name='bots'>");
-            for (int n = 1; n <= 7; n++) {
+            for (int n = 2; n <= 5; n++) {
                 corpo.append("<option").append(n == qtdBotsSelecionada ? " selected" : "").append(">")
                         .append(n).append("</option>");
             }

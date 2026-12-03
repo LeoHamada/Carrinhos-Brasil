@@ -1,5 +1,7 @@
 package br.unicamp.ic.mc322;
 
+import br.unicamp.ic.mc322.race.*;
+
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;

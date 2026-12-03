@@ -85,7 +85,7 @@ Todos os testes executam de forma independente e automatizada em `src/test/java/
 
 ## Ajustes em Relação ao UML Inicial
 
-Durante a implementação e integração dos módulos, foram realizados os seguintes refinamentos em relação ao diagrama de classes inicial (já refletidos em `UML_Completo_CarrinhosBrasil_MC322_Final.drawio`):
+Durante a implementação e integração dos módulos, foram realizados os seguintes refinamentos em relação ao diagrama de classes inicial (já refletidos em `UML_final_CarrinhosBrasil.drawio`):
 
 - **Novas classes:**
   - `Main` (pacote raiz): ponto de entrada que inicializa `ControladorTelas`.

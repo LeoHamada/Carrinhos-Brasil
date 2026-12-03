@@ -350,7 +350,7 @@ public class ControladorTelas {
                 + "input,select{padding:.45rem .65rem;font-size:1rem;background:#141821;color:#fff;border:2px solid #3c4659;border-radius:8px}"
                 + ".acoes-linha{display:flex;flex-wrap:wrap;align-items:center;gap:.8rem;margin-top:.8rem}"
                 + ".custo-tag{font-weight:700;color:#ffd000;white-space:nowrap}"
-                + "</style></head><body><!--AVISO--><h1>" + escapar(titulo) + "</h1>" + corpo + "</body></html>";
+                + "</style></head><body><!--AVISO--><h1>" + escapar(titulo) + "</h1>" + corpo + "<!--AUDIO--></body></html>";
     }
 
     /**
@@ -451,8 +451,8 @@ public class ControladorTelas {
         String caminho = troca.getRequestURI().getPath();
         Map<String, String> p = lerParametros(troca.getRequestURI().getRawQuery());
 
-        if (caminho.startsWith("/imagens/") || caminho.startsWith("/ui/")) {
-            servirImagem(troca, caminho);
+        if (caminho.startsWith("/imagens/") || caminho.startsWith("/ui/") || caminho.startsWith("/audio/")) {
+            servirRecurso(troca, caminho);
             return;
         }
 
@@ -491,7 +491,8 @@ public class ControladorTelas {
         } else {
             String faixa = aviso.isEmpty() ? "" : "<div class='aviso'>" + escapar(aviso) + "</div>";
             aviso = "";
-            resposta = paginaBase.replace("<!--AVISO-->", faixa);
+            resposta = paginaBase.replace("<!--AVISO-->", faixa)
+                    .replace("<!--AUDIO-->", gerarPlayerMusica());
         }
         byte[] corpo = resposta.getBytes(StandardCharsets.UTF_8);
         troca.getResponseHeaders().set("Content-Type", tipo);
@@ -501,27 +502,109 @@ public class ControladorTelas {
         }
     }
 
-    private void servirImagem(HttpExchange troca, String caminho) throws IOException {
+    private void servirRecurso(HttpExchange troca, String caminho) throws IOException {
         if (caminho.contains("..")) {
             troca.sendResponseHeaders(403, -1);
             troca.close();
             return;
         }
-        try (InputStream in = getClass().getResourceAsStream(caminho)) {
-            if (in == null) {
-                troca.sendResponseHeaders(404, -1);
-                troca.close();
-                return;
-            }
-            byte[] bytes = in.readAllBytes();
-            String lower = caminho.toLowerCase(Locale.ROOT);
-            String mime = lower.endsWith(".png") ? "image/png" : "image/jpeg";
-            troca.getResponseHeaders().set("Content-Type", mime);
-            troca.sendResponseHeaders(200, bytes.length);
-            try (OutputStream saida = troca.getResponseBody()) {
-                saida.write(bytes);
+        String caminhoReal = caminho;
+        InputStream in = getClass().getResourceAsStream(caminhoReal);
+        if (in == null && caminho.startsWith("/audio/") && caminho.endsWith(".mp3")) {
+            for (String ext : new String[] {".mpeg", ".wav", ".ogg"}) {
+                String tentativa = caminho.substring(0, caminho.length() - 4) + ext;
+                in = getClass().getResourceAsStream(tentativa);
+                if (in != null) {
+                    caminhoReal = tentativa;
+                    break;
+                }
             }
         }
+        if (in == null) {
+            troca.sendResponseHeaders(404, -1);
+            troca.close();
+            return;
+        }
+        byte[] bytes;
+        try (InputStream stream = in) {
+            bytes = stream.readAllBytes();
+        }
+        String lower = caminhoReal.toLowerCase(Locale.ROOT);
+        String mime;
+        if (lower.endsWith(".png")) {
+            mime = "image/png";
+        } else if (lower.endsWith(".mp3") || lower.endsWith(".mpeg")) {
+            mime = "audio/mpeg";
+        } else if (lower.endsWith(".wav")) {
+            mime = "audio/wav";
+        } else if (lower.endsWith(".ogg")) {
+            mime = "audio/ogg";
+        } else {
+            mime = "image/jpeg";
+        }
+        troca.getResponseHeaders().set("Content-Type", mime);
+        troca.getResponseHeaders().set("Accept-Ranges", "bytes");
+        String range = troca.getRequestHeaders().getFirst("Range");
+        if (range != null && range.startsWith("bytes=") && bytes.length > 0) {
+            try {
+                String[] partes = range.substring(6).split("-", 2);
+                int inicio = partes[0].isEmpty() ? 0 : Integer.parseInt(partes[0]);
+                int fim = (partes.length > 1 && !partes[1].isEmpty())
+                        ? Math.min(Integer.parseInt(partes[1]), bytes.length - 1)
+                        : bytes.length - 1;
+                if (inicio >= 0 && inicio <= fim && inicio < bytes.length) {
+                    int tamanho = fim - inicio + 1;
+                    troca.getResponseHeaders().set("Content-Range",
+                            "bytes " + inicio + "-" + fim + "/" + bytes.length);
+                    troca.sendResponseHeaders(206, tamanho);
+                    try (OutputStream saida = troca.getResponseBody()) {
+                        saida.write(bytes, inicio, tamanho);
+                    }
+                    return;
+                }
+            } catch (NumberFormatException ignored) {
+                // segue para envio completo (200 OK)
+            }
+        }
+        troca.sendResponseHeaders(200, bytes.length);
+        try (OutputStream saida = troca.getResponseBody()) {
+            saida.write(bytes);
+        }
+    }
+
+    private String gerarPlayerMusica() {
+        if (paginaBase.contains("<title>Até logo")) {
+            return "";
+        }
+        double volMusica = (configuracao != null) ? configuracao.getVolumeMusica() : 0.5;
+        return String.format(Locale.ROOT,
+                "<audio id='bgm-jogo' src='/audio/musica.mp3' loop preload='auto'></audio>"
+                + "<script>(function(){"
+                + "var bgm=document.getElementById('bgm-jogo');"
+                + "if(!bgm)return;"
+                + "bgm.volume=%.3f;"
+                + "var salvo=Number(sessionStorage.getItem('bgmTime')||'0');"
+                + "function tentarTocar(){"
+                + "if(bgm.volume<=0){bgm.pause();return;}"
+                + "if(salvo>0&&bgm.readyState>=1&&Math.abs(bgm.currentTime-salvo)>0.5){try{bgm.currentTime=salvo;}catch(e){}}"
+                + "var p=bgm.play();if(p&&p.catch){p.catch(function(){});}"
+                + "}"
+                + "bgm.addEventListener('loadedmetadata',function(){"
+                + "if(salvo>0&&bgm.duration&&salvo<bgm.duration){try{bgm.currentTime=salvo;}catch(e){}}"
+                + "tentarTocar();"
+                + "});"
+                + "bgm.addEventListener('timeupdate',function(){"
+                + "if(!bgm.paused){sessionStorage.setItem('bgmTime',String(bgm.currentTime));}"
+                + "});"
+                + "window.addEventListener('beforeunload',function(){"
+                + "if(!bgm.paused){sessionStorage.setItem('bgmTime',String(bgm.currentTime));}"
+                + "});"
+                + "function desbloquear(){tentarTocar();document.removeEventListener('click',desbloquear);document.removeEventListener('keydown',desbloquear);}"
+                + "document.addEventListener('click',desbloquear);"
+                + "document.addEventListener('keydown',desbloquear);"
+                + "tentarTocar();"
+                + "})();</script>",
+                volMusica);
     }
 
     private String avancarCorrida(Map<String, String> p) {

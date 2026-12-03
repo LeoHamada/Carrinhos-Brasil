@@ -173,7 +173,12 @@ public class TelaCorrida {
      */
     public void processarTeclado() {
         Configuracao c = ctrl.getConfiguracao();
-        corpo.append("<script>(function(){")
+        double volEfeitos = c.getVolumeEfeitos();
+        double velMax = Math.max(0.1,
+                ctrl.getJogadorAtivo().getVeiculoAtivo().getVelocidadeMaximaTotal());
+
+        corpo.append("<audio id='sfx-motor' src='/audio/motor.mp3' loop preload='auto'></audio>")
+                .append("<script>(function(){")
                 .append("function n(k){k=String(k).toUpperCase();")
                 .append("return {UP:'ARROWUP',DOWN:'ARROWDOWN',LEFT:'ARROWLEFT',RIGHT:'ARROWRIGHT'}[k]||k;}")
                 .append("var K={acel:n('").append(js(c.getTeclaAcelerar())).append("'),")
@@ -181,9 +186,14 @@ public class TelaCorrida {
                 .append("esq:n('").append(js(c.getTeclaEsquerda())).append("'),")
                 .append("dir:n('").append(js(c.getTeclaDireita())).append("')};")
                 .append("var teclasJogo={};teclasJogo[K.acel]=true;teclasJogo[K.freio]=true;teclasJogo[K.esq]=true;teclasJogo[K.dir]=true;")
+                .append("var motor=document.getElementById('sfx-motor');")
+                .append(String.format(Locale.ROOT, "var VOL_SFX=%.3f,VEL_MAX=%.3f;", volEfeitos, velMax))
+                .append("function tocarMotor(){if(!motor||VOL_SFX<=0)return;if(motor.paused){motor.volume=VOL_SFX*0.4;var pr=motor.play();if(pr&&pr.catch)pr.catch(function(){});}}")
+                .append("document.addEventListener('click',tocarMotor,{once:true});")
                 .append("var p={},ocupado=false;")
-                .append("document.addEventListener('keydown',function(e){var t=n(e.key);if(teclasJogo[t]){p[t]=true;e.preventDefault();}});")
+                .append("document.addEventListener('keydown',function(e){var t=n(e.key);if(teclasJogo[t]){p[t]=true;tocarMotor();e.preventDefault();}});")
                 .append("document.addEventListener('keyup',function(e){var t=n(e.key);if(teclasJogo[t]){p[t]=false;}});")
+                .append("tocarMotor();")
                 .append("var timer=setInterval(function(){if(ocupado)return;ocupado=true;")
                 .append("var d=(p[K.dir]?1:0)-(p[K.esq]?1:0);")
                 .append("fetch('/tick?acel='+(p[K.acel]?1:0)+'&freio='+(p[K.freio]?1:0)+'&dir='+d)")
@@ -192,8 +202,11 @@ public class TelaCorrida {
                 .append("document.getElementById('tempo').textContent=Number(dados.tempo).toFixed(2);")
                 .append("var elVolta=document.getElementById('volta');if(elVolta)elVolta.textContent=dados.volta;")
                 .append("var elVel=document.getElementById('vel');if(elVel)elVel.textContent=Number(dados.vel).toFixed(1);")
+                .append("if(motor&&VOL_SFX>0){var r=Math.max(0,Math.min(1,Number(dados.vel)/VEL_MAX));")
+                .append("motor.volume=Math.min(1,VOL_SFX*(0.35+0.65*(p[K.acel]?1:r)));")
+                .append("motor.playbackRate=Math.max(0.6,Math.min(1.85,0.85+r*0.75+(p[K.acel]?0.15:0)));}")
                 .append("if(window.atualizarCorrida)window.atualizarCorrida(dados);")
-                .append("if(dados.emAndamento===false){clearInterval(timer);window.location.href='/acao?a=finalizar';}")
+                .append("if(dados.emAndamento===false){if(motor)motor.pause();clearInterval(timer);window.location.href='/acao?a=finalizar';}")
                 .append("ocupado=false;})")
                 .append(".catch(function(){ocupado=false;});},50);")
                 .append("})();</script>");

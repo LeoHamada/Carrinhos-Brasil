@@ -4,6 +4,7 @@ import br.unicamp.ic.mc322.exception.*;
 import br.unicamp.ic.mc322.model.*;
 import br.unicamp.ic.mc322.persistence.*;
 import br.unicamp.ic.mc322.service.*;
+import br.unicamp.ic.mc322.race.Corrida;
 import com.sun.net.httpserver.*;
 import java.io.*;
 import java.net.*;

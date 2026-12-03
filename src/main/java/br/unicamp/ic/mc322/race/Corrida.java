@@ -6,6 +6,9 @@ import java.util.List;
 import java.util.Map;
 
 import br.unicamp.ic.mc322.exception.PecaQuebradaException;
+import br.unicamp.ic.mc322.model.Jogador;
+import br.unicamp.ic.mc322.model.Piloto;
+import br.unicamp.ic.mc322.model.Veiculo;
 
 /**
  * guarda a pista, os pilotos e o estado de cada um (posição, ângulo e velocidade), e simula o movimento a cada passo de

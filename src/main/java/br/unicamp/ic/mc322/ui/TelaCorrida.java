@@ -1,6 +1,7 @@
 package br.unicamp.ic.mc322.ui;
 
 import br.unicamp.ic.mc322.model.*;
+import br.unicamp.ic.mc322.race.Corrida;
 import java.util.*;
 
 /**

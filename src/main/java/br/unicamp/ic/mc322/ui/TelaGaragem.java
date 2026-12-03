@@ -40,7 +40,7 @@ public class TelaGaragem {
                     .append(c.getNivelMelhoria()).append("</td><td>")
                     .append(String.format(Locale.ROOT, "%.0f", c.getDurabilidade())).append("</td><td>")
                     .append("<a class='b' href='/acao?a=equipar&i=").append(i).append("'>Equipar</a>");
-            if (c.estaQuebrado()) {
+            if (c.estaQuebrada()) {
                 corpo.append("<a class='b' href='/acao?a=reparar&i=").append(i).append("'>Reparar (")
                         .append(c.calcularCustoReparo()).append(" moedas)</a>");
             }

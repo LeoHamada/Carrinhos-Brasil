@@ -298,7 +298,8 @@ public class GerenciadorSave {
             throw new PersistenciaException("Não foi possível criar o diretório de configuração: " + pastaPai.getPath());
         }
 
-        try (ObjectOutputStream escritor = new ObjectOutputStream(new FileOutputStream(arquivo))) {
+        try (FileOutputStream fos = new FileOutputStream(arquivo);
+             ObjectOutputStream escritor = new ObjectOutputStream(fos)) {
             escritor.writeObject(config);
         } catch (IOException erroEscrita) {
             throw new PersistenciaException("Erro ao salvar configurações em arquivo binário.", erroEscrita);
@@ -320,7 +321,8 @@ public class GerenciadorSave {
             throw new PersistenciaException("O arquivo binário de configuração está vazio.");
         }
 
-        try (ObjectInputStream leitor = new ObjectInputStream(new FileInputStream(arquivo))) {
+        try (FileInputStream fis = new FileInputStream(arquivo);
+             ObjectInputStream leitor = new ObjectInputStream(fis)) {
             Object objetoLido = leitor.readObject();
             if (!(objetoLido instanceof Configuracao)) {
                 throw new PersistenciaException("O arquivo binário não contém um objeto Configuracao válido.");

@@ -1,6 +1,7 @@
 import static org.junit.jupiter.api.Assertions.*;
 
 import org.junit.jupiter.api.Test;
+import br.unicamp.ic.mc322.model.*;
 
 /**
  * Testes unitários para {@link Roda}.

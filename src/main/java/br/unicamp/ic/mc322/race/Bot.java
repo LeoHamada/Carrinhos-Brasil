@@ -2,6 +2,8 @@ package br.unicamp.ic.mc322.race;
 
 import java.util.*;
 import br.unicamp.ic.mc322.model.Piloto;
+import br.unicamp.ic.mc322.model.Veiculo;
+import br.unicamp.ic.mc322.strategy.EstrategiaIA;
 
 /**
  * Piloto controlado pelo computador. Segue os waypoints da pista em loop e delega

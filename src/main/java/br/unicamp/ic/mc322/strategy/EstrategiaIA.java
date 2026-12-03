@@ -1,9 +1,14 @@
 package br.unicamp.ic.mc322.strategy;
 
+import br.unicamp.ic.mc322.model.Veiculo;
+import br.unicamp.ic.mc322.race.Bot;
+import br.unicamp.ic.mc322.race.DificuldadeBot;
+import br.unicamp.ic.mc322.race.Pista;
+
 /**
- * Padrão Strategy: define COMO um bot pilota. O {@link Bot} delega para uma
+ * Padrão Strategy: define COMO um bot pilota. O {@link br.unicamp.ic.mc322.race.Bot} delega para uma
  * implementação desta interface, então trocar o estilo de pilotagem é só trocar
- * o objeto (ver {@link Bot#setEstrategia(EstrategiaIA)}), sem if/else na corrida.
+ * o objeto (ver {@link br.unicamp.ic.mc322.race.Bot#setEstrategia(EstrategiaIA)}), sem if/else na corrida.
  *
  * Convenções (precisam ser as mesmas da física da Corrida):
  *  - ângulos em radianos, medidos como em Math.atan2 no sistema de coordenadas da pista;

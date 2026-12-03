@@ -2,6 +2,10 @@ package br.unicamp.ic.mc322.strategy;
 
 import java.util.*;
 
+import br.unicamp.ic.mc322.model.Veiculo;
+import br.unicamp.ic.mc322.race.DificuldadeBot;
+import br.unicamp.ic.mc322.race.Pista;
+
 /**
  * Estratégia de pilotagem agressiva para bots: acelera forte em pistas de curvas suaves
  * ({@code multiplicadorReta}), reduz pouco em pistas sinuosas, ignora peças danificadas

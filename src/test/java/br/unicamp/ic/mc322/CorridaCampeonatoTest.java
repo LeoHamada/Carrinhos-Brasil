@@ -12,8 +12,10 @@ import org.junit.jupiter.api.Test;
 
 import br.unicamp.ic.mc322.exception.PecaQuebradaException;
 import br.unicamp.ic.mc322.race.CorridaCampeonato;
+import br.unicamp.ic.mc322.race.DificuldadeBot;
 import br.unicamp.ic.mc322.race.Pista;
 import br.unicamp.ic.mc322.race.TipoTerreno;
+import br.unicamp.ic.mc322.model.*;
 
 /**
  * Testes da CorridaCampeonato. Dependem de Jogador, Veiculo, Bot e
@@ -30,10 +32,10 @@ class CorridaCampeonatoTest {
 
     @BeforeEach
     void preparar() {
-        Carroceria carroceria = new Carroceria("Carroceria Teste", "Fusca", 0, 0, 800.0);
-        motor = new Motor("Motor Teste", 80, 0, 0, 150.0);
-        Roda roda = new Roda("Roda Teste", "Comum", 15, 0, 0);
-        Suspensao suspensao = new Suspensao("Suspensao Teste", 1.0, 0, 0);
+        Carroceria carroceria = new Carroceria("Carroceria Teste", "Fusca", 100, 1, 800.0);
+        motor = new Motor("Motor Teste", 80, 100, 1, 150.0);
+        Roda roda = new Roda("Roda Teste", "Comum", 15, 100, 1);
+        Suspensao suspensao = new Suspensao("Suspensao Teste", 1.0, 100, 1);
         Veiculo veiculo = new Veiculo(carroceria, motor, roda, suspensao);
         veiculo.calcularDesempenho();
 

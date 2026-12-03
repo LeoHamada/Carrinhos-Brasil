@@ -1,6 +1,12 @@
 package br.unicamp.ic.mc322.ui;
 
 import br.unicamp.ic.mc322.model.*;
+import br.unicamp.ic.mc322.race.Corrida;
+import br.unicamp.ic.mc322.race.CorridaCampeonato;
+import br.unicamp.ic.mc322.race.CorridaTreino;
+import br.unicamp.ic.mc322.race.DificuldadeBot;
+import br.unicamp.ic.mc322.race.Pista;
+import br.unicamp.ic.mc322.race.TipoTerreno;
 import java.util.*;
 
 /**

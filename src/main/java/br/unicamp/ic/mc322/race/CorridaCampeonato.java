@@ -4,6 +4,16 @@ import java.util.ArrayList;
 import java.util.List;
 
 import br.unicamp.ic.mc322.exception.PecaQuebradaException;
+import br.unicamp.ic.mc322.model.Carroceria;
+import br.unicamp.ic.mc322.model.Jogador;
+import br.unicamp.ic.mc322.model.Motor;
+import br.unicamp.ic.mc322.model.Piloto;
+import br.unicamp.ic.mc322.model.Roda;
+import br.unicamp.ic.mc322.model.Suspensao;
+import br.unicamp.ic.mc322.model.Veiculo;
+import br.unicamp.ic.mc322.strategy.BotAgressivo;
+import br.unicamp.ic.mc322.strategy.BotCauteloso;
+import br.unicamp.ic.mc322.strategy.EstrategiaIA;
 
 /**
  * Corrida contra bots. Recusa a largada se o jogador tem peça quebrada, desgasta as peças dele 
@@ -54,10 +64,10 @@ public class CorridaCampeonato extends Corrida {
     private Veiculo criarVeiculoBot(int indice) {
         int k = indice % MODELOS.length;
 
-        Carroceria carroceria = new Carroceria("Carroceria " + MODELOS[k], MODELOS[k], 0, 0, PESOS[k]);
-        Motor motor = new Motor("Motor " + MODELOS[k], POTENCIAS_CV[k], 0, 0, 150.0);
-        Roda roda = new Roda("Roda Bot", "Comum", 15, 0, 0);
-        Suspensao suspensao = new Suspensao("Suspensao Bot", 1.0, 0, 0);
+        Carroceria carroceria = new Carroceria("Carroceria " + MODELOS[k], MODELOS[k], 100, 1, PESOS[k]);
+        Motor motor = new Motor("Motor " + MODELOS[k], POTENCIAS_CV[k], 100, 1, 150.0);
+        Roda roda = new Roda("Roda Bot", "Comum", 15, 100, 1);
+        Suspensao suspensao = new Suspensao("Suspensao Bot", 1.0, 100, 1);
 
         Veiculo veiculo = new Veiculo(carroceria, motor, roda, suspensao);
         veiculo.calcularDesempenho();

@@ -1,5 +1,7 @@
 package br.unicamp.ic.mc322.race;
 
+import br.unicamp.ic.mc322.model.Jogador;
+
 /**
  * Corrida contra o tempo. Não desgasta as peças, dá XP e uma ajuda de custo em moedas 
  * (evita o jogador ficar sem dinheiro para reparos) e registra o recorde da pista quando o jogador o supera.

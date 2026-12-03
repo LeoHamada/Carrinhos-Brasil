@@ -99,4 +99,21 @@ public class Bot extends Piloto {
     public DificuldadeBot getDificuldade() {
         return dificuldade;
     }
+
+    public double[] decidirMovimento(Pista pista, double x, double y, double ang, int indiceAlvo) {
+        if (pista == null) {
+            throw new IllegalArgumentException("A pista não pode ser nula.");
+        }
+        List<double[]> waypoints = pista.getWaypoints();
+        if (waypoints == null || waypoints.isEmpty()) {
+            return new double[] {0.0, 0.0};
+        }
+
+        waypointAtual = Math.floorMod(indiceAlvo, waypoints.size());
+        double[] alvo = waypoints.get(waypointAtual);
+
+        double direcao = estrategia.calcularDirecao(x, y, alvo[0], alvo[1], ang);
+        double aceleracao = estrategia.calcularAceleracao(getVeiculoAtivo(), pista, dificuldade);
+        return new double[] {aceleracao, direcao};
+    }
 }

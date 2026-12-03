@@ -93,7 +93,7 @@ public class CorridaCampeonato extends Corrida {
     protected double[] obterComando(Piloto p) {
         if (p instanceof Bot) {
             Bot bot = (Bot) p;
-            return bot.decidirMovimento(pista, posicoesX.get(p), posicoesY.get(p), angulos.get(p));
+                return bot.decidirMovimento(pista, posicoesX.get(p), posicoesY.get(p), angulos.get(p), proximoWaypoint.get(p));
         }
         return super.obterComando(p);
     }

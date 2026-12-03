@@ -182,13 +182,13 @@ public class ControladorTelas {
         if (!exigirJogador()) {
             return;
         }
-        if (jogadorAtivo.getVeiculoAtivo().temPecaQuebrada()) {
-            avisar("Seu carro tem peça quebrada. Repare na Garagem antes de correr.");
-            abrirGaragem();
-            return;
-        }
+
         try {
             corrida.iniciarCorrida();
+        } catch (PecaQuebradaException e) {
+            avisar(e.getMessage() + ".");
+            abrirGaragem();
+            return;
         } catch (Exception e) {
             avisar("Não foi possível iniciar a corrida: " + e.getMessage());
             abrirMenuPrincipal();
@@ -238,6 +238,13 @@ public class ControladorTelas {
      */
     public void setJogadorAtivo(Jogador jogador) {
         this.jogadorAtivo = jogador;
+        if (jogador != null) {
+            Veiculo v = jogador.getVeiculoAtivo();
+            jogador.adicionarComponente(v.getCarroceria());
+            jogador.adicionarComponente(v.getMotor());
+            jogador.adicionarComponente(v.getRoda());
+            jogador.adicionarComponente(v.getSuspensao());
+        }
     }
 
     /**
@@ -369,24 +376,10 @@ public class ControladorTelas {
         if (nome == null || nome.isBlank()) {
             throw new IllegalArgumentException("Informe um nome para o perfil.");
         }
-        Carroceria carroceria = null;
-        Motor motor = null;
-        Roda roda = null;
-        Suspensao suspensao = null;
-        for (Componente item : loja.listarDisponiveis()) {
-            if (carroceria == null && item instanceof Carroceria) {
-                carroceria = (Carroceria) item;
-            } else if (motor == null && item instanceof Motor) {
-                motor = (Motor) item;
-            } else if (roda == null && item instanceof Roda) {
-                roda = (Roda) item;
-            } else if (suspensao == null && item instanceof Suspensao) {
-                suspensao = (Suspensao) item;
-            }
-        }
-        if (carroceria == null || motor == null || roda == null || suspensao == null) {
-            throw new IllegalStateException("A loja não tem os componentes básicos para montar o primeiro carro.");
-        }
+        Carroceria carroceria = new Carroceria("Carroceria Fusca 1300", "Fusca", 100, 1, 800.0);
+        Motor motor = new Motor("Motor Boxer 1300", 46, 120, 1, 110.0);
+        Roda roda = new Roda("Roda Pingão Aro 13", "Urbano", 13, 80, 1);
+        Suspensao suspensao = new Suspensao("Suspensão Original", 1.0, 90, 1);
         return new Jogador(nome.trim(), new Veiculo(carroceria, motor, roda, suspensao));
     }
 

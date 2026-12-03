@@ -48,7 +48,6 @@ public class CorridaTreino extends Corrida {
             jogador.adicionarXp(xp);
         }
         jogador.adicionarMoedas(ajudaCustoMoedas);
-        jogador.adicionarMoedas(ajudaCustoMoedas);
 
         return String.format("Treino concluído em %.2f s%s | +%d XP | +%d moedas",
                 tempoFinal, bateuRecorde ? " (NOVO RECORDE!)" : "", xp, ajudaCustoMoedas);

@@ -113,16 +113,14 @@ public class CorridaCampeonato extends Corrida {
         int posicao = classificacaoFinal.indexOf(jogador) + 1;
         int moedas = calcularRecompensaMoedas(posicao);
         int xp = Math.max(10, 60 - (posicao - 1) * 10);
+        
+        jogador.getVeiculoAtivo().aplicarDesgasteCorrida(pista.getFatorDesgaste());
         if (moedas > 0) {
             jogador.adicionarMoedas(moedas);
         }
         if (xp > 0) {
             jogador.adicionarXp(xp);
         }
-
-        jogador.getVeiculoAtivo().aplicarDesgasteCorrida(pista.getFatorDesgaste());
-        jogador.adicionarMoedas(moedas);
-        jogador.adicionarXp(xp);
 
         return String.format("Você chegou em %dº lugar | +%d moedas | +%d XP", posicao, moedas, xp);
     }

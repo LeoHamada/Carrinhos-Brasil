@@ -62,7 +62,18 @@ public class TelaCorrida {
 
         renderizarTopDown(corrida);
         processarTeclado();
-        corpo.append("<div style='margin-top:0.6rem'><a class='b' href='/acao?a=finalizar'>Encerrar corrida</a></div>");
+        corpo.append("<style>")
+                .append(".sp-sair-mini{display:inline-block;width:118px;height:54px;")
+                .append("background-image:url('/ui/sprite_menu.png');background-size:660px 440px;")
+                .append("background-repeat:no-repeat;background-position:-28px -4px;")
+                .append("text-indent:-9999px;overflow:hidden;border:0;text-decoration:none;")
+                .append("image-rendering:pixelated;transition:transform .08s}")
+                .append(".sp-sair-mini:hover{background-position:-154px -4px;transform:scale(1.04)}")
+                .append(".sp-sair-mini:active{transform:scale(0.98)}")
+                .append("</style>")
+                .append("<div style='margin-top:0.6rem'>")
+                .append("<a class='sp-sair-mini' href='/acao?a=finalizar' title='Encerrar corrida'>Sair</a>")
+                .append("</div>");
         html = ControladorTelas.pagina("Corrida", corpo.toString());
     }
 
@@ -193,9 +204,23 @@ public class TelaCorrida {
      * @param resumo Texto descritivo com o resultado final da corrida.
      */
     public void exibirResultadoFinal(String resumo) {
+        String cssSair = "<style>"
+                + ".sp-sair-mini{display:inline-block;width:118px;height:54px;"
+                + "background-image:url('/ui/sprite_menu.png');background-size:660px 440px;"
+                + "background-repeat:no-repeat;background-position:-28px -4px;"
+                + "text-indent:-9999px;overflow:hidden;border:0;text-decoration:none;"
+                + "image-rendering:pixelated;transition:transform .08s}"
+                + ".sp-sair-mini:hover{background-position:-154px -4px;transform:scale(1.04)}"
+                + ".sp-sair-mini:active{transform:scale(0.98)}"
+                + "</style>";
+
         html = ControladorTelas.pagina("Resultado final",
-                "<pre>" + ControladorTelas.escapar(resumo) + "</pre>"
-                        + "<a class='b' href='/acao?a=menu'>Voltar ao menu</a>");
+                cssSair
+                        + "<div class='caixa'><pre style='margin:0;font-size:1.05rem'>"
+                        + ControladorTelas.escapar(resumo) + "</pre></div>"
+                        + "<div style='margin-top:0.6rem'>"
+                        + "<a class='sp-sair-mini' href='/acao?a=menu' title='Voltar ao menu'>Sair</a>"
+                        + "</div>");
     }
 
     static String imagemDaPista(TipoTerreno terreno) {

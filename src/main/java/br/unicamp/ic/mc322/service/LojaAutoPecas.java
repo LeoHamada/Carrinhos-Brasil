@@ -98,6 +98,12 @@ public class LojaAutoPecas {
         if (jogador == null || item == null) {
             throw new IllegalArgumentException("Jogador e componente não podem ser nulos.");
         }
+        for (Componente existente : jogador.getInventarioComponentes()) {
+            if (existente.getClass().equals(item.getClass())
+                    && existente.getNome().equalsIgnoreCase(item.getNome())) {
+                throw new IllegalStateException("Você já possui '" + item.getNome() + "' no inventário.");
+            }
+        }
         if (!this.catalogoComponentes.contains(item)) {
             throw new IllegalArgumentException("O item '" + item.getNome() + "' não está disponível no catálogo da loja.");
         }

@@ -43,14 +43,6 @@ public class TelaMenuPrincipal {
                 .append(".sp-treino{background-position:97.7% 32.9%}")
                 .append(".sp-garagem{background-position:97.7% 48.0%}")
                 .append(".sp-autopecas{background-position:97.7% 63.1%}")
-                .append(".sp-btn{display:inline-block;width:226px;height:56px;background-image:url('/ui/sprite_botoes.png');")
-                .append("background-size:200% 500%;background-repeat:no-repeat;text-indent:-9999px;overflow:hidden;border:0;")
-                .append("background-color:transparent;box-shadow:none;padding:0;margin:.2rem;cursor:pointer;")
-                .append("image-rendering:pixelated;transition:transform .08s}")
-                .append(".sp-btn:hover{transform:scale(1.04);background-color:transparent}")
-                .append(".sp-criar{background-position:0% 0%}.sp-criar:hover{background-position:100% 0%}")
-                .append(".sp-config{background-position:0% 75%}.sp-config:hover{background-position:100% 75%}")
-                .append(".sp-sair{background-position:0% 100%}.sp-sair:hover{background-position:100% 100%}")
                 .append(".form-perfil{display:flex;flex-wrap:wrap;align-items:center;gap:.6rem;margin-top:.8rem}")
                 .append("</style>");
 

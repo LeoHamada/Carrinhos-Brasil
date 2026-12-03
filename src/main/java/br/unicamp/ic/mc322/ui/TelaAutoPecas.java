@@ -31,17 +31,24 @@ public class TelaAutoPecas {
         this.ctrl = ctrl;
         corpo.setLength(0);
         Jogador j = ctrl.getJogadorAtivo();
-        corpo.append("<p>Moedas: <b>").append(j.getMoedas()).append("</b> | Nível ")
-                .append(j.getNivel()).append("</p>");
+        corpo.append("<div class='caixa'><b>Moedas:</b> <span class='custo-tag'>").append(j.getMoedas())
+                .append("</span> &nbsp;|&nbsp; <b>Nível:</b> ").append(j.getNivel()).append("</div>");
         atualizarCatalogo();
         List<Componente> inventario = j.getInventarioComponentes();
-        corpo.append("<div class='caixa'><h2>Melhorar</h2><table>");
+        corpo.append("<div class='caixa'><h2>Melhorar</h2><table>")
+                .append("<tr><th>Componente</th><th>Nível</th><th>Custo</th><th>Ação</th></tr>");
         for (int i = 0; i < inventario.size(); i++) {
             Componente c = inventario.get(i);
             corpo.append("<tr><td>").append(ControladorTelas.escapar(c.getNome())).append("</td><td>nível ")
-                    .append(c.getNivelMelhoria()).append("</td><td>")
-                    .append("<a class='b' href='/acao?a=melhorar&i=").append(i).append("'>Melhorar (")
-                    .append(ctrl.getLoja().calcularCustoMelhoria(c)).append(" moedas)</a></td></tr>");
+                    .append(c.getNivelMelhoria()).append("</td>");
+            try {
+                int custoMelhoria = ctrl.getLoja().calcularCustoMelhoria(c);
+                corpo.append("<td><span class='custo-tag'>").append(custoMelhoria).append(" moedas</span></td>")
+                        .append("<td><a class='b btn-melhorar' href='/acao?a=melhorar&i=").append(i)
+                        .append("'>Melhorar</a></td></tr>");
+            } catch (IllegalStateException e) {
+                corpo.append("<td>—</td><td><b>Nível máximo</b></td></tr>");
+            }
         }
         corpo.append("</table></div><a class='b' href='/acao?a=menu'>Voltar</a>");
         html = ControladorTelas.pagina("Auto Peças", corpo.toString());
@@ -52,13 +59,29 @@ public class TelaAutoPecas {
      */
     public void atualizarCatalogo() {
         List<Componente> catalogo = ctrl.getLoja().listarDisponiveis();
+        List<Componente> inventario = ctrl.getJogadorAtivo().getInventarioComponentes();
         corpo.append("<div class='caixa'><h2>Catálogo</h2><table><tr><th>Peça</th><th>Nível mínimo</th>")
-                .append("<th>Preço</th><th></th></tr>");
+                .append("<th>Preço</th><th>Ação</th></tr>");
         for (int i = 0; i < catalogo.size(); i++) {
             Componente c = catalogo.get(i);
+            boolean jaPossui = false;
+            for (Componente item : inventario) {
+                if (item.getClass().equals(c.getClass())
+                        && item.getNome().equalsIgnoreCase(c.getNome())) {
+                    jaPossui = true;
+                    break;
+                }
+            }
             corpo.append("<tr><td>").append(ControladorTelas.escapar(c.getNome())).append("</td><td>")
-                    .append(c.getNivelMinimo()).append("</td><td>").append(c.getCusto()).append("</td><td>")
-                    .append("<a class='b' href='/acao?a=comprar&i=").append(i).append("'>Comprar</a></td></tr>");
+                    .append(c.getNivelMinimo()).append("</td><td><span class='custo-tag'>")
+                    .append(c.getCusto()).append(" moedas</span></td><td>");
+            if (jaPossui) {
+                corpo.append("<b>Já possui</b>");
+            } else {
+                corpo.append("<a class='b btn-comprar' href='/acao?a=comprar&i=").append(i)
+                        .append("'>Comprar</a>");
+            }
+            corpo.append("</td></tr>");
         }
         corpo.append("</table></div>");
     }

@@ -75,7 +75,9 @@ public class TelaSelecaoMapa {
             }
             corpo.append("</select></div>");
         }
-        corpo.append("<button>Largar</button><a class='b' href='/acao?a=menu'>Voltar</a></form>");
+        corpo.append("<div class='acoes-linha'>")
+                .append("<button type='submit' class='sp-btn sp-jogar' title='Jogar'>Jogar</button>")
+                .append("<a class='b' href='/acao?a=menu'>Voltar</a></div></form>");
         html = ControladorTelas.pagina(campeonato ? "Campeonato" : "Treino", corpo.toString());
     }
 

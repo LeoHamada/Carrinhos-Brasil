@@ -80,8 +80,12 @@ public class MascaraPista {
 
             // 1. Limiarização por cor conforme o terreno
             boolean[][] candidatos = new boolean[ALTURA][LARGURA];
+            boolean[][] madeira = null;
             boolean terrenoTerra = (pista.getTipoTerreno() == TipoTerreno.TERRA);
             boolean terrenoFloresta = (pista.getTipoTerreno() == TipoTerreno.FLORESTA);
+            if (terrenoFloresta) {
+                madeira = new boolean[ALTURA][LARGURA];
+            }
             for (int y = 0; y < ALTURA; y++) {
                 for (int x = 0; x < LARGURA; x++) {
                     int rgb = img.getRGB(x, y);
@@ -91,20 +95,38 @@ public class MascaraPista {
                     if (terrenoTerra) {
                         candidatos[y][x] = ehTerra(r, gr, b);
                     } else if (terrenoFloresta) {
-                        candidatos[y][x] = ehAsfalto(r, gr, b) || ehPonteMadeira(r, gr, b);
+                        candidatos[y][x] = ehAsfaltoFloresta(r, gr, b);
+                        madeira[y][x] = ehPonteMadeira(r, gr, b);
                     } else {
                         candidatos[y][x] = ehAsfalto(r, gr, b);
                     }
                 }
             }
 
-            // 2. Flood-fill (BFS) para isolar apenas o maior componente conectado (o circuito)
-            boolean[][] circuito = maiorComponente(candidatos);
+            // 2. Na Floresta, limpa sombras finas e ruídos de arquibancada/boxes antes de unir às pontes
+            boolean[][] base;
+            if (terrenoFloresta) {
+                boolean[][] asfaltoLimpo = dilatar(erodir(candidatos, 1), 1);
+                boolean[][] madeiraFechada = erodir(dilatar(madeira, 1), 1);
+                boolean[][] madeiraLimpa = dilatar(erodir(madeiraFechada, 2), 2);
+                boolean[][] combinado = new boolean[ALTURA][LARGURA];
+                for (int y = 0; y < ALTURA; y++) {
+                    for (int x = 0; x < LARGURA; x++) {
+                        combinado[y][x] = asfaltoLimpo[y][x] || madeiraLimpa[y][x];
+                    }
+                }
+                base = erodir(dilatar(combinado, 2), 2);
+            } else {
+                base = candidatos;
+            }
 
-            // 3. Fechamento morfológico: preenche faixa tracejada e fecha a linha quadriculada
+            // 3. Flood-fill (BFS) para isolar apenas o maior componente conectado (o circuito inteiro)
+            boolean[][] circuito = maiorComponente(base);
+
+            // 4. Fechamento morfológico: preenche a faixa tracejada e a linha quadriculada
             boolean[][] fechada = erodir(dilatar(circuito, 5), 4);
 
-            // 4. Calcula área e bounding box da máscara binarizada
+            // 5. Calcula área e bounding box da máscara binarizada
             int totalTrue = 0;
             int minC = LARGURA;
             int maxC = -1;
@@ -203,12 +225,21 @@ public class MascaraPista {
                 && (r - b) >= 75 && (r - g) >= 22 && (r - g) <= 95;
     }
 
+    private static boolean ehAsfaltoFloresta(int r, int g, int b) {
+        int max = Math.max(r, Math.max(g, b));
+        int min = Math.min(r, Math.min(g, b));
+        return max >= 38 && max <= 108
+                && (max - min) <= 34
+                && (b - r) >= 5
+                && (g - r) <= 14;
+    }
+
     private static boolean ehPonteMadeira(int r, int g, int b) {
-        return r >= 115 && r <= 215
-        && g >= 65 && g <= 145
-        && b >= 20 && b <= 85
-        && (r - g) >= 32 && (r - g) <= 95
-        && (g - b) >= 25;
+        return r >= 120 && r <= 220
+                && g >= 60 && g <= 135
+                && b >= 15 && b <= 75
+                && (r - g) >= 38
+                && (g - b) >= 25;
     }
 
     private static boolean[][] maiorComponente(boolean[][] src) {

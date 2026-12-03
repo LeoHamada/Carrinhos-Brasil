@@ -138,6 +138,27 @@ public abstract class Corrida {
         return Math.max(-1.0, Math.min(1.0, valor));
     }
 
+    /** Reduz o teto de velocidade e aceleração dos bots conforme a dificuldade. */
+    private double fatorVelocidadeBot(Piloto p) {
+        if (!(p instanceof Bot)) {
+            return 1.0;
+        }
+        DificuldadeBot dif = ((Bot) p).getDificuldade();
+        if (dif == null) {
+            return 0.72;
+        }
+        switch (dif) {
+            case FACIL:
+                return 0.55;
+            case MEDIO:
+                return 0.72;
+            case DIFICIL:
+                return 0.90;
+            default:
+                return 0.72;
+        }
+    }
+
     /**
      * Avança a simulação em um passo de tempo.
      *
@@ -163,10 +184,11 @@ public abstract class Corrida {
             double dir = limitar(comando[1]);
 
             // 1. Velocidade (freio vale o dobro; sem comando, o atrito desacelera)
-            double velMax = v.getVelocidadeMaximaTotal() * pista.getModificadorVelocidade();
+            double fatorBot = fatorVelocidadeBot(p);
+            double velMax = v.getVelocidadeMaximaTotal() * pista.getModificadorVelocidade() * fatorBot;
             double vel = velocidades.get(p);
             if (acel > 0) {
-                vel += acel * v.getAceleracaoTotal() * deltaTempo;
+                vel += acel * v.getAceleracaoTotal() * fatorBot * deltaTempo;
             } else if (acel < 0) {
                 vel += acel * v.getAceleracaoTotal() * 2 * deltaTempo;
             } else {

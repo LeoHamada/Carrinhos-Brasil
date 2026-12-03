@@ -35,23 +35,31 @@ public class TelaGaragem {
         Veiculo v = j.getVeiculoAtivo();
         List<Componente> inventario = j.getInventarioComponentes();
         corpo.append("<div class='caixa'><h2>Inventário (Moedas: ").append(j.getMoedas())
-                .append(")</h2><table><tr><th>Componente</th>")
-                .append("<th>Melhoria</th><th>Durabilidade</th><th>Ações</th></tr>");
+                .append(")</h2><table><tr><th>Componente</th><th>Melhoria</th>")
+                .append("<th>Durabilidade</th><th>Reparo</th><th>Ações</th></tr>");
         for (int i = 0; i < inventario.size(); i++) {
             Componente c = inventario.get(i);
             boolean equipado = (c == v.getCarroceria() || c == v.getMotor()
                     || c == v.getRoda() || c == v.getSuspensao());
+            boolean precisaReparo = c.getDurabilidade() < c.getDurabilidadeMaxima();
+            int custoReparo = c.calcularCustoReparo();
+
             corpo.append("<tr><td>").append(ControladorTelas.escapar(c.getNome()))
                     .append(equipado ? " <b>(Equipado)</b>" : "").append("</td><td>")
                     .append(c.getNivelMelhoria()).append("</td><td>")
                     .append(String.format(Locale.ROOT, "%.0f / %.0f", c.getDurabilidade(), c.getDurabilidadeMaxima()))
+                    .append("</td><td>")
+                    .append(precisaReparo ? "<span class='custo-tag'>" + custoReparo + " moedas</span>" : "—")
                     .append("</td><td>");
+
             if (!equipado) {
-                corpo.append("<a class='b' href='/acao?a=equipar&i=").append(i).append("'>Equipar</a>");
+                corpo.append("<a class='b btn-equipar' href='/acao?a=equipar&i=").append(i).append("'>Equipar</a>");
             }
-            if (c.getDurabilidade() < c.getDurabilidadeMaxima()) {
-                corpo.append("<a class='b' href='/acao?a=reparar&i=").append(i).append("'>Reparar (")
-                        .append(c.calcularCustoReparo()).append(" moedas)</a>");
+            if (precisaReparo) {
+                corpo.append("<a class='b btn-reparar' href='/acao?a=reparar&i=").append(i).append("'>Reparar</a>");
+            }
+            if (equipado && !precisaReparo) {
+                corpo.append("—");
             }
             corpo.append("</td></tr>");
         }

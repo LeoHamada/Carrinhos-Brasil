@@ -44,13 +44,14 @@ public class TelaAutoPecas {
             try {
                 int custoMelhoria = ctrl.getLoja().calcularCustoMelhoria(c);
                 corpo.append("<td><span class='custo-tag'>").append(custoMelhoria).append(" moedas</span></td>")
-                        .append("<td><a class='b btn-melhorar' href='/acao?a=melhorar&i=").append(i)
-                        .append("'>Melhorar</a></td></tr>");
+                        .append("<td><a class='sp-ui sp-melhorar' href='/acao?a=melhorar&i=").append(i)
+                        .append("' title='Melhorar'>Melhorar</a></td></tr>");
             } catch (IllegalStateException e) {
                 corpo.append("<td>—</td><td><b>Nível máximo</b></td></tr>");
             }
         }
-        corpo.append("</table></div><a class='b' href='/acao?a=menu'>Voltar</a>");
+        corpo.append("</table></div><div class='acoes-linha'>")
+                .append("<a class='sp-ui sp-voltar' href='/acao?a=menu' title='Voltar'>Voltar</a></div>");
         html = ControladorTelas.pagina("Auto Peças", corpo.toString());
     }
 
@@ -78,8 +79,8 @@ public class TelaAutoPecas {
             if (jaPossui) {
                 corpo.append("<b>Já possui</b>");
             } else {
-                corpo.append("<a class='b btn-comprar' href='/acao?a=comprar&i=").append(i)
-                        .append("'>Comprar</a>");
+                corpo.append("<a class='sp-ui sp-comprar' href='/acao?a=comprar&i=").append(i)
+                        .append("' title='Comprar'>Comprar</a>");
             }
             corpo.append("</td></tr>");
         }

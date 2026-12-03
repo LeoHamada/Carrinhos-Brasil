@@ -56,7 +56,7 @@ public class TelaConfiguracoes {
                 .append("<b id='txt-efeitos'>").append(volEfeitos).append("%</b></div>")
                 .append("<p><label><input type='checkbox' name='vel'")
                 .append(c.isExibirVelocimetro() ? " checked" : "").append("> Exibir velocímetro</label></p>")
-                .append("<button>Salvar</button></form>");
+                .append("<button type='submit' class='sp-ui sp-salvar' title='Salvar'>Salvar</button></form>");
 
         corpo.append("<script>(function(){")
                 .append("var ys=[120,145,170,196,221,246];")
@@ -79,8 +79,9 @@ public class TelaConfiguracoes {
         campoTecla(corpo, "FREAR", c.getTeclaFrear());
         campoTecla(corpo, "ESQUERDA", c.getTeclaEsquerda());
         campoTecla(corpo, "DIREITA", c.getTeclaDireita());
-        corpo.append("</div><a class='b' href='/acao?a=padrao'>Restaurar padrões</a>")
-                .append("<a class='b' href='/acao?a=menu'>Voltar</a>");
+        corpo.append("</div><div class='acoes-linha'>")
+              .append("<a class='sp-ui sp-padrao' href='/acao?a=padrao' title='Restaurar padrões'>Restaurar padrões</a>")
+              .append("<a class='sp-ui sp-voltar' href='/acao?a=menu' title='Voltar'>Voltar</a></div>");
         html = ControladorTelas.pagina("Configurações", corpo.toString());
     }
 

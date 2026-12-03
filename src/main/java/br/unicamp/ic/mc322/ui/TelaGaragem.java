@@ -63,7 +63,8 @@ public class TelaGaragem {
             }
             corpo.append("</td></tr>");
         }
-        corpo.append("</table></div><a class='b' href='/acao?a=menu'>Voltar</a>");
+        corpo.append("</table></div><div class='acoes-linha'>")
+              .append("<a class='sp-ui sp-voltar' href='/acao?a=menu' title='Voltar'>Voltar</a></div>");
         html = ControladorTelas.pagina("Garagem", corpo.toString());
     }
 
